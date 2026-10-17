@@ -5,6 +5,7 @@ This file is part of sunnypilot and is licensed under the MIT License.
 See the LICENSE.md file in the root directory for more details.
 """
 import json
+import os
 import numpy as np
 from typing import NamedTuple
 from collections.abc import Callable
@@ -13,7 +14,7 @@ from opendbc.car import structs
 from opendbc.car.can_definitions import CanRecvCallable, CanSendCallable
 from opendbc.car.hyundai.values import HyundaiFlags
 from opendbc.car.subaru.values import SubaruFlags
-from opendbc.car.toyota.values import ToyotaSafetyFlags
+from opendbc.car.toyota.values import ToyotaFlags, ToyotaSafetyFlags
 from opendbc.sunnypilot.car.hyundai.enable_radar_tracks import enable_radar_tracks as hyundai_enable_radar_tracks
 from opendbc.sunnypilot.car.hyundai.longitudinal.helpers import LongitudinalTuningType
 from opendbc.sunnypilot.car.hyundai.values import HyundaiFlagsSP
@@ -130,6 +131,9 @@ def _initialize_tesla_mads_screen_button(CP: structs.CarParams, CP_SP: structs.C
 
 def _initialize_radar_tracks(CP: structs.CarParams, CP_SP: structs.CarParamsSP,
                              can_recv: CanRecvCallable | None = None, can_send: CanSendCallable | None = None) -> None:
+  if can_recv is None or can_send is None or os.environ.get("REPLAY"):
+    return
+
   if CP.brand == 'hyundai':
     if CP.flags & HyundaiFlags.MANDO_RADAR and (CP.radarUnavailable or CP_SP.flags & HyundaiFlagsSP.ENHANCED_SCC):
       tracks_enabled = hyundai_enable_radar_tracks(can_recv, can_send, bus=0, addr=0x7d0)
@@ -153,7 +157,6 @@ def _initialize_toyota(CP: structs.CarParams, CP_SP: structs.CarParamsSP, params
   if CP.brand == 'toyota':
     toyota_stock_long = int(params_dict.get("ToyotaEnforceStockLongitudinal", 0)) == 1
     toyota_stop_and_go_hack = int(params_dict.get("ToyotaStopAndGoHack", 0)) == 1
-    toyota_angle_control = int(params_dict.get("ToyotaEnableAngleControl", 0)) == 1
     toyota_auto_hold = int(params_dict.get("ToyotaEnableAutoHold", 0))
 
     if toyota_stock_long:
@@ -165,10 +168,7 @@ def _initialize_toyota(CP: structs.CarParams, CP_SP: structs.CarParamsSP, params
     if toyota_stop_and_go_hack and CP.openpilotLongitudinalControl:
       CP_SP.flags |= ToyotaFlagsSP.STOP_AND_GO_HACK.value
 
-    if toyota_angle_control:
-      CP_SP.flags |= ToyotaFlagsSP.USING_ANGLE_CONTROL.value
-
-    if toyota_auto_hold > 0:
+    if CP.flags & ToyotaFlags.HYBRID and toyota_auto_hold > 0:
       CP_SP.flags |= ToyotaFlagsSP.SP_AUTO_BRAKE_HOLD.value
 
     if toyota_auto_hold == 2:
