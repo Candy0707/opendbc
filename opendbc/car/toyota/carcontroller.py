@@ -377,7 +377,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
 
     cruise_disabled = not CS.out.cruiseState.enabled and speed_enabled
 
-    brake_hold_allowed =  standstill_ok and cruise_disabled
+    brake_hold_allowed = standstill_ok and cruise_disabled
 
     brake_pressed = CS.out.brakePressed
     brake_pressed_edge = brake_pressed and not self._prev_brake_pressed

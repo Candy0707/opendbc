@@ -18,7 +18,7 @@
   TOYOTA_COMMON_TX_MSGS /* DSU bus 0 */                                                                                                                                                                    \
       {0x283, 0, 7, .check_relay = false},                                                                                                                                                                 \
       {0x2E6, 0, 8, .check_relay = false}, {0x2E7, 0, 8, .check_relay = false}, {0x33E, 0, 7, .check_relay = false},                                                                                       \
-      {0x344, 0, 8, .check_relay = false, .disable_static_blocking = true}, {0x365, 0, 7, .check_relay = false}, {0x366, 0, 7, .check_relay = false}, {0x4CB, 0, 8, .check_relay = false}, /* DSU bus 1 */ \
+      {0x344, 0, 8, .check_relay = false}, {0x365, 0, 7, .check_relay = false}, {0x366, 0, 7, .check_relay = false}, {0x4CB, 0, 8, .check_relay = false}, /* DSU bus 1 */ \
       {0x128, 1, 6, .check_relay = false}, {0x141, 1, 4, .check_relay = false}, {0x160, 1, 8, .check_relay = false}, {0x161, 1, 7, .check_relay = false},                                                  \
       {0x470, 1, 4, .check_relay = false}, /* PCS_HUD */                                                                                                                                                   \
       {0x411, 0, 8, .check_relay = false}, /* radar diagnostic address */                                                                                                                                  \
@@ -58,7 +58,7 @@
 static bool toyota_secoc = false;
 static bool toyota_alt_brake = false;
 static bool toyota_stock_longitudinal = false;
-static bool toyota_lta = false;
+
 static int toyota_dbc_eps_torque_factor = 100; // conversion factor for STEER_TORQUE_EPS in %: see dbc file
 
 static uint32_t toyota_compute_checksum(const CANPacket_t *msg)
@@ -465,7 +465,7 @@ static safety_config toyota_init(uint16_t param)
 
   toyota_alt_brake = GET_FLAG(param, TOYOTA_PARAM_ALT_BRAKE);
   toyota_stock_longitudinal = GET_FLAG(param, TOYOTA_PARAM_STOCK_LONGITUDINAL);
-  toyota_lta = GET_FLAG(param, TOYOTA_PARAM_LTA);
+  const bool toyota_lta = GET_FLAG(param, TOYOTA_PARAM_LTA);
   toyota_dbc_eps_torque_factor = param & TOYOTA_EPS_FACTOR;
 
   const bool toyota_unsupported_dsu = GET_FLAG(current_safety_param_sp, TOYOTA_PARAM_SP_UNSUPPORTED_DSU);
