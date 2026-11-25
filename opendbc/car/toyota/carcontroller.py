@@ -142,18 +142,8 @@ class CarController(CarControllerBase, GasInterceptorCarController):
       # If using LTA control, disable LKA and set steering angle command
       apply_torque = 0
       apply_steer_req = False
-      if self.frame % 2 == 0:
-        # EPS uses the torque sensor angle to control with, offset to compensate
-        apply_angle = actuators.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
 
-        # Angular rate limit based on speed
-        self.last_angle = apply_std_steer_angle_limits(apply_angle, self.last_angle, CS.out.vEgoRaw,
-                                                       CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
-                                                       CC.latActive, self.params.ANGLE_LIMITS)
-    else:
-      # 關鍵修正：在 Torque 模式下，讓 last_angle 追蹤當前實際角度，避免切換瞬間發生突變
-      self.last_angle = CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
-
+    self.last_angle = CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
     self.last_torque = apply_torque
 
     # toyota can trace shows STEERING_LKA at 42Hz, with counter adding alternatively 1 and 2;
@@ -171,8 +161,16 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     can_sends.append(steer_command)
 
     # STEERING_LTA does not seem to allow more rate by sending faster, and may wind up easier
-    if self.frame % 2 == 0 and self.CP.flags & ToyotaFlags.TSS2:
+    if self.frame % 2 == 0 and self.CP.flags & ToyotaFlagsSP.USING_ANGLE_CONTROL:
       lta_active = lat_active and self.steer_control_type == SteerControlType.angle
+
+      # EPS uses the torque sensor angle to control with, offset to compensate
+      apply_angle = actuators.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
+      # Angular rate limit based on speed
+      self.last_angle = apply_std_steer_angle_limits(apply_angle, self.last_angle, CS.out.vEgoRaw,
+                                                      CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
+                                                      CC.latActive, self.params.ANGLE_LIMITS)
+
       # cut steering torque with TORQUE_WIND_DOWN when either EPS torque or driver torque is above
       # the threshold, to limit max lateral acceleration and for driver torque blending respectively.
       full_torque_condition = (abs(CS.out.steeringTorqueEps) < self.params.STEER_MAX and

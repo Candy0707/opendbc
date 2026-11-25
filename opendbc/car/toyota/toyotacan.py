@@ -88,34 +88,12 @@ def create_pcs_commands(packer, accel, active, mass):
 # auto brake hold
 def create_brake_hold_command(packer, frame, pre_collision_2, brake_hold_active):
   # forward PRE_COLLISION_2 when auto brake hold is not active
-  values = {s: pre_collision_2[s] for s in [
-    "DSS1GDRV",
-    "DS1STAT2",
-    "DS1STBK2",
-    "PCSWAR",
-    "PCSALM",
-    "PCSOPR",
-    "PCSABK",
-    "PBATRGR",
-    "PPTRGR",
-    "IBTRGR",
-    "CLEXTRGR",
-    "IRLT_REQ",
-    "BRKHLD",
-    "AVSTRGR",
-    "VGRSTRGR",
-    "PREFILL",
-    "PBRTRGR",
-    "PCSDIS",
-    "PBPREPMP",
-  ]}
-
+  values = pre_collision_2.copy()
+  # Loop 50 Hz Is AutoHold Action 'PBRTRGR' 5000ms[ON],40ms[OFF]
   if brake_hold_active:
     values.update({
-      #"DSS1GDRV": 0x3FF,#-1.0 m/s
-      #"PBRTRGR": frame % 730 < 727,  # cut actuation for 3 frames
-      "DSS1GDRV": -2.0, #-2.0 m/s
-      "PBRTRGR": frame % 730 < 727,  # cut actuation for 3 frames
+      "DSS1GDRV": -2.0,
+      "PBRTRGR": (frame // 2) % 252 < 250,
     })
 
   return packer.make_can_msg("PRE_COLLISION_2", 0, values)
