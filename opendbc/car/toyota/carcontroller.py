@@ -142,8 +142,10 @@ class CarController(CarControllerBase, GasInterceptorCarController):
       # If using LTA control, disable LKA and set steering angle command
       apply_torque = 0
       apply_steer_req = False
+    else:
+      # 僅在非 Angle 模式下追蹤實際角度，避免切換瞬間突變
+      self.last_angle = CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
 
-    self.last_angle = CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
     self.last_torque = apply_torque
 
     # toyota can trace shows STEERING_LKA at 42Hz, with counter adding alternatively 1 and 2;
