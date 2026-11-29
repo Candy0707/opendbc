@@ -163,7 +163,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     can_sends.append(steer_command)
 
     # STEERING_LTA does not seem to allow more rate by sending faster, and may wind up easier
-    if self.frame % 2 == 0 and self.CP_SP.flags & ToyotaFlagsSP.USING_ANGLE_CONTROL.value:
+    if self.frame % 2 == 0 and self.CP.carFingerprint in TSS2_CAR:
       lta_active = lat_active and self.steer_control_type == SteerControlType.angle
 
       # EPS uses the torque sensor angle to control with, offset to compensate
