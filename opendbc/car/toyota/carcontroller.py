@@ -44,8 +44,8 @@ MAX_USER_TORQUE = 500
 
 def get_long_tune(CP, params):
   if CP.flags & ToyotaFlags.TSS2:
-    kiBP = [2., 5.]
-    kiV = [0.5, 0.25]
+    kiBP = [0., 3., 5., 10., 25., 36.]
+    kiV = [0.46, 0.46, 0.31, 0.22, 0.20, 0.19]
   else:
     kiBP = [0., 5., 35.]
     kiV = [3.6, 2.4, 1.5]
@@ -99,6 +99,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     hud_control = CC.hudControl
     pcm_cancel_cmd = CC.cruiseControl.cancel
     lat_active = CC.latActive and abs(CS.out.steeringTorque) < MAX_USER_TORQUE
+    self.steer_control_type = actuators.steerControlType
 
     if len(CC.orientationNED) == 3:
       self.pitch.update(CC.orientationNED[1])
@@ -119,39 +120,24 @@ class CarController(CarControllerBase, GasInterceptorCarController):
         if int(CS.secoc_synchronization['AUTHENTICATOR']) != expected_mac:
           carlog.error("SecOC synchronization MAC mismatch, wrong key?")
 
-    # *** steer type ***
-    if self.CP.carFingerprint in TSS2_CAR:
-      if actuators.steerControlType == structs.CarControl.Actuators.SteerControlType.angle:
-        self.steer_control_type = SteerControlType.angle
-      else:
-        self.steer_control_type = SteerControlType.torque
-
     # *** steer torque ***
+    lka_enabled = lat_active and self.steer_control_type == SteerControlType.torque
     new_torque = int(round(actuators.torque * self.params.STEER_MAX))
     apply_torque = apply_meas_steer_torque_limits(new_torque, self.last_torque, CS.out.steeringTorqueEps, self.params)
 
     # >100 degree/sec steering fault prevention
-    self.steer_rate_counter, apply_steer_req = common_fault_avoidance(abs(CS.out.steeringRateDeg) >= MAX_STEER_RATE, lat_active,
-                                                                      self.steer_rate_counter, MAX_STEER_RATE_FRAMES)
+    self.steer_rate_counter, lka_action = common_fault_avoidance(abs(CS.out.steeringRateDeg) >= MAX_STEER_RATE, lka_enabled,
+                                                                self.steer_rate_counter, MAX_STEER_RATE_FRAMES)
 
-    if not lat_active:
+    if not lka_enabled:
       apply_torque = 0
-
-    # *** steer angle ***
-    if self.steer_control_type == SteerControlType.angle:
-      # If using LTA control, disable LKA and set steering angle command
-      apply_torque = 0
-      apply_steer_req = False
-    else:
-      # 僅在非 Angle 模式下追蹤實際角度，避免切換瞬間突變
-      self.last_angle = CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
 
     self.last_torque = apply_torque
 
     # toyota can trace shows STEERING_LKA at 42Hz, with counter adding alternatively 1 and 2;
     # sending it at 100Hz seem to allow a higher rate limit, as the rate limit seems imposed
     # on consecutive messages
-    steer_command = toyotacan.create_steer_command(self.packer, apply_torque, apply_steer_req)
+    steer_command = toyotacan.create_steer_command(self.packer, apply_torque, lka_action)
     if self.CP.flags & ToyotaFlags.SECOC.value:
       # TODO: check if this slow and needs to be done by the CANPacker
       steer_command = add_mac(self.secoc_key,
@@ -163,15 +149,17 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     can_sends.append(steer_command)
 
     # STEERING_LTA does not seem to allow more rate by sending faster, and may wind up easier
-    if self.frame % 2 == 0 and self.CP.carFingerprint in TSS2_CAR:
+    if self.frame % 2 == 0 and self.CP_SP.flags & ToyotaFlagsSP.USING_ANGLE_CONTROL:
       lta_active = lat_active and self.steer_control_type == SteerControlType.angle
 
+      # not LTA active, use current steering angle
+      new_angle = actuators.steeringAngleDeg if lta_active else CS.out.steeringAngleDeg
       # EPS uses the torque sensor angle to control with, offset to compensate
-      apply_angle = actuators.steeringAngleDeg + CS.out.steeringAngleOffsetDeg
+      apply_angle = new_angle + CS.out.steeringAngleOffsetDeg
       # Angular rate limit based on speed
       self.last_angle = apply_std_steer_angle_limits(apply_angle, self.last_angle, CS.out.vEgoRaw,
                                                       CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
-                                                      CC.latActive, self.params.ANGLE_LIMITS)
+                                                      lta_active, self.params.ANGLE_LIMITS)
 
       # cut steering torque with TORQUE_WIND_DOWN when either EPS torque or driver torque is above
       # the threshold, to limit max lateral acceleration and for driver torque blending respectively.
@@ -348,6 +336,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
       can_sends.append(make_tester_present_msg(0x750, 0, 0xF))
 
     new_actuators = actuators.as_builder()
+    new_actuators.steerControlType = self.steer_control_type
     new_actuators.torque = apply_torque / self.params.STEER_MAX
     new_actuators.torqueOutputCan = apply_torque
     new_actuators.steeringAngleDeg = self.last_angle
