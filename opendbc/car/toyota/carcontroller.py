@@ -353,7 +353,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
   def create_auto_brake_hold_messages(self, CS: structs.CarState, CC: structs.CarControl, brake_hold_allowed_timer: int = 100):
 
     gear = CS.out.gearShifter == GearShifter.drive
-    speedlock = self.CP_SP.flags & ToyotaFlagsSP.SP_AUTO_BRAKE_HOLD_SPEED
+    speedlock = self.CP_SP.flags & ToyotaFlagsSP.AUTO_BRAKE_HOLD_SPEED
 
     if speedlock:
       #檔位D鎖定邏輯
@@ -405,7 +405,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     self.brake_hold_active = self._brake_hold_state == BRAKE_HOLD_ACTIVE
     self._prev_brake_pressed = brake_pressed
 
-    if not self.CP_SP.flags & ToyotaFlagsSP.SP_AUTO_BRAKE_HOLD:
+    if not self.CP_SP.flags & ToyotaFlagsSP.AUTO_BRAKE_HOLD:
       self.brake_hold_active = False
 
     return toyotacan.create_brake_hold_command(self.packer, self.frame, CS.pre_collision_2, self.brake_hold_active)
