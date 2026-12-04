@@ -21,7 +21,7 @@
   TOYOTA_COMMON_TX_MSGS \
   /* DSU bus 0 */ \
   {0x283, 0, 7, .check_relay = false}, {0x2E6, 0, 8, .check_relay = false}, {0x2E7, 0, 8, .check_relay = false}, {0x33E, 0, 7, .check_relay = false}, \
-  {0x344, 0, 8, .check_relay = true }, {0x365, 0, 7, .check_relay = false}, {0x366, 0, 7, .check_relay = false}, {0x4CB, 0, 8, .check_relay = false}, \
+  {0x344, 0, 8, .check_relay = false}, {0x365, 0, 7, .check_relay = false}, {0x366, 0, 7, .check_relay = false}, {0x4CB, 0, 8, .check_relay = false}, \
   /* DSU bus 1 */ \
   {0x128, 1, 6, .check_relay = false}, {0x141, 1, 4, .check_relay = false}, {0x160, 1, 8, .check_relay = false}, {0x161, 1, 7, .check_relay = false}, \
   {0x470, 1, 4, .check_relay = false}, \
@@ -305,9 +305,8 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     int lta_angle = to_signed(GET_BYTES_BE(msg, 1, 2), 16);
 
     bool steer_control_enabled = lta_request || lta_request2;
-    if (steer_control_enabled || (lta_angle != 0) || (torque_wind_down != 0U)) {
-      tx = false;
-    }
+    // candypilot 動態角度/扭力：LTA 不論 toyota_lta 與否都做角度限制檢查，不整個封鎖
+    // （上游 !toyota_lta 時封鎖 LTA；合併時 if/else 被拆掉、封鎖變成無條件生效 → 所有 LTA 被擋）
     // check angle rate limits and inactive angle
     if (steer_angle_cmd_checks(lta_angle, steer_control_enabled, TOYOTA_ANGLE_STEERING_LIMITS)) {
       tx = false;
@@ -355,10 +354,9 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
   if (msg_matches(msg, 0x2E4U, 0U)) {
     int desired_torque = to_signed(GET_BYTES_BE(msg, 1, 2), 16);
     bool steer_req = GET_BIT(msg, 0U);
+    // candypilot 動態角度/扭力：LKA 不論 toyota_lta 與否都做扭力限制檢查，不整個封鎖
+    // （上游 toyota_lta 時封鎖 LKA；合併時 if/else 被拆掉、封鎖變成無條件生效 → 所有 LKA 被擋）
     if (steer_torque_cmd_checks(desired_torque, steer_req, TOYOTA_TORQUE_STEERING_LIMITS)) {
-      tx = false;
-    }
-    if ((desired_torque != 0) || steer_req) {
       tx = false;
     }
   }
@@ -366,6 +364,14 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
   // GAS PEDAL: safety check (gas interceptor)
   if (msg_matches(msg, 0x200U, 0U)) {
     if (longitudinal_interceptor_checks(msg)) {
+      tx = false;
+    }
+  }
+
+  // AleSato's automatic brakehold（Candy 合併前設計）：車輛移動或踩油門時不得送 0x344
+  // （check_relay = false：行車中相機原本的 0x344 照常轉送；openpilot 的 0x344 只在靜止時生效）
+  if (msg_matches(msg, 0x344U, 0U)) {
+    if (safety.vehicle_moving || safety.gas_pressed) {
       tx = false;
     }
   }
