@@ -304,10 +304,6 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     uint8_t torque_wind_down = msg->data[5];
     int lta_angle = to_signed(GET_BYTES_BE(msg, 1, 2), 16);
 
-    bool steer_control_enabled = lta_request || lta_request2;
-    if (steer_control_enabled || (lta_angle != 0) || (torque_wind_down != 0U)) {
-      tx = false;
-    }
     // check angle rate limits and inactive angle
     if (steer_angle_cmd_checks(lta_angle, steer_control_enabled, TOYOTA_ANGLE_STEERING_LIMITS)) {
       tx = false;
@@ -356,9 +352,6 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     int desired_torque = to_signed(GET_BYTES_BE(msg, 1, 2), 16);
     bool steer_req = GET_BIT(msg, 0U);
     if (steer_torque_cmd_checks(desired_torque, steer_req, TOYOTA_TORQUE_STEERING_LIMITS)) {
-      tx = false;
-    }
-    if ((desired_torque != 0) || steer_req) {
       tx = false;
     }
   }
