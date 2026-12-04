@@ -55,8 +55,6 @@ class CarState(CarStateBase, CarStateExt):
     self.gvc = 0.0
     self.secoc_synchronization = None
 
-    self.steering_lka = {}
-    self.steering_lta = {}
     self.pre_collision_2 = {}
 
   def update(self, can_parsers) -> tuple[structs.CarState, structs.CarStateSP]:
@@ -66,10 +64,6 @@ class CarState(CarStateBase, CarStateExt):
     ret = structs.CarState()
     ret_sp = structs.CarStateSP()
     cp_acc = cp_cam if (self.CP.flags & ToyotaFlags.TSS2) and not (self.CP.flags & ToyotaFlags.RADAR_ACC) else cp
-
-    self.steering_lka = copy.copy(cp_cam.vl["STEERING_LKA"])
-    if self.CP.flags & ToyotaFlags.TSS2.value:
-      self.steering_lta = copy.copy(cp_cam.vl["STEERING_LTA"])
 
     if not self.CP.flags & ToyotaFlags.SECOC.value:
       self.gvc = cp.vl["VSC1S07"]["GVC"]
@@ -131,14 +125,10 @@ class CarState(CarStateBase, CarStateExt):
     # Lane Tracing Assist control is unavailable (EPS_STATUS->LTA_STATE=0) until
     # the more accurate angle sensor signal is initialized
     ret.vehicleSensorsInvalid = not self.accurate_steer_angle_seen
-    if self.CP.steerControlType == SteerControlType.torque:
-      # Check EPS LKA fault status
-      ret.steerFaultTemporary = cp.vl["EPS_STATUS"]["LKA_STATE"] in TEMP_STEER_FAULTS
-      ret.steerFaultPermanent = cp.vl["EPS_STATUS"]["LKA_STATE"] in PERM_STEER_FAULTS
-    else:
-      # Check EPS LYA fault status
-      ret.steerFaultTemporary = cp.vl["EPS_STATUS"]["LTA_STATE"] in TEMP_STEER_FAULTS
-      ret.steerFaultPermanent = cp.vl["EPS_STATUS"]["LTA_STATE"] in PERM_STEER_FAULTS
+    ret.steerFaultTemporary = cp.vl["EPS_STATUS"]["LKA_STATE"] in TEMP_STEER_FAULTS or \
+                              cp.vl["EPS_STATUS"]["LTA_STATE"] in TEMP_STEER_FAULTS
+    ret.steerFaultPermanent = cp.vl["EPS_STATUS"]["LKA_STATE"] in PERM_STEER_FAULTS or \
+                              cp.vl["EPS_STATUS"]["LTA_STATE"] in PERM_STEER_FAULTS
 
     if self.CP.flags & ToyotaFlags.UNSUPPORTED_DSU:
       # TODO: find the bit likely in DSU_CRUISE that describes an ACC fault. one may also exist in CLUTCH
