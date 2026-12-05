@@ -280,14 +280,155 @@ BO_ 415 TRACK_B_15: 8 XXX
  SG_ SCORE : 23|8@0+ (1,0) [0|100] "" XXX
  SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
-BO_ 576 NEW_MSG_1: 8 XXX
- SG_ NEW_SIGNAL_1 : 15|7@0+ (1,0) [0|127] "" XXX
- SG_ NEW_SIGNAL_2 : 23|8@0+ (1,0) [0|255] "" XXX
+BO_ 436 TRACK_EXT_0: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
-BO_ 577 NEW_MSG_2: 8 XXX
- SG_ NEW_SIGNAL_1 : 15|7@0+ (1,0) [0|127] "" XXX
- SG_ NEW_SIGNAL_2 : 23|8@0+ (1,0) [0|255] "" XXX
+BO_ 437 TRACK_EXT_1: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
 
+BO_ 438 TRACK_EXT_2: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 439 TRACK_EXT_3: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 440 TRACK_EXT_4: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 441 TRACK_EXT_5: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 442 TRACK_EXT_6: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 443 TRACK_EXT_7: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ LONG_DIST_RAW : 15|16@0+ (0.01,0) [0|327.67] "m" XXX
+ SG_ ANGLE_HINT : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ LAT_DIST_RAW : 44|13@0- (0.01,0) [-40.96|40.95] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 353 DSU_SPEED: 7 XXX
+ SG_ FORWARD_SPEED : 15|16@0+ (0.00390625,-30) [-30|225.99] "km/h" XXX
+ SG_ FORWARD_ANGLE : 31|8@0- (1,0) [-128|127] "deg" XXX
+ SG_ CHECKSUM : 55|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 416 RADAR_ROAD_INFO: 7 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ ROAD_RADIUS : 15|16@0- (1,0) [-32768|32767] "" XXX
+ SG_ FRAME_COUNTER : 31|16@0+ (1,0) [0|65535] "" XXX
+ SG_ CHECKSUM : 55|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 976 ROAD_EDGE_L_1: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ EDGE_L_01 : 15|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_02 : 23|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_03 : 31|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_04 : 39|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_05 : 47|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_06 : 55|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 977 ROAD_EDGE_L_2: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ EDGE_L_07 : 15|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_08 : 23|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_09 : 31|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_10 : 39|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_11 : 47|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_L_12 : 55|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 978 ROAD_EDGE_R_1: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ EDGE_R_01 : 15|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_02 : 23|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_03 : 31|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_04 : 39|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_05 : 47|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_06 : 55|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+BO_ 979 ROAD_EDGE_R_2: 8 XXX
+ SG_ COUNTER : 7|8@0+ (1,0) [0|255] "" XXX
+ SG_ EDGE_R_07 : 15|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_08 : 23|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_09 : 31|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_10 : 39|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_11 : 47|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ EDGE_R_12 : 55|8@0- (0.1,0) [-12.8|12.7] "m" XXX
+ SG_ CHECKSUM : 63|8@0+ (1,0) [0|255] "" XXX
+
+CM_ BO_ 436 "Extension of TRACK_A_0 (0x180): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_0 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 436 LONG_DIST_RAW "corr 1.000 with TRACK_A_0.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 436 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 436 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 437 "Extension of TRACK_A_1 (0x181): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_1 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 437 LONG_DIST_RAW "corr 1.000 with TRACK_A_1.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 437 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 437 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 438 "Extension of TRACK_A_2 (0x182): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_2 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 438 LONG_DIST_RAW "corr 1.000 with TRACK_A_2.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 438 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 438 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 439 "Extension of TRACK_A_3 (0x183): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_3 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 439 LONG_DIST_RAW "corr 1.000 with TRACK_A_3.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 439 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 439 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 440 "Extension of TRACK_A_4 (0x184): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_4 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 440 LONG_DIST_RAW "corr 1.000 with TRACK_A_4.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 440 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 440 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 441 "Extension of TRACK_A_5 (0x185): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_5 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 441 LONG_DIST_RAW "corr 1.000 with TRACK_A_5.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 441 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 441 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 442 "Extension of TRACK_A_6 (0x186): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_6 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 442 LONG_DIST_RAW "corr 1.000 with TRACK_A_6.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 442 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 442 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 443 "Extension of TRACK_A_7 (0x187): same COUNTER, same object, unfiltered raw measurement. Slots 8-15 have no extension. Verified on 19 rlog segments: present 100% when TRACK_A_7 has a point, empty (7F FC 00 00 0F FC) 100% when slot is empty. Standard Toyota checksum.";
+CM_ SG_ 443 LONG_DIST_RAW "corr 1.000 with TRACK_A_7.LONG_DIST, median diff 0.03 m. Empty = 327.64.";
+CM_ SG_ 443 LAT_DIST_RAW "Same sign as LAT_DIST (right positive), corr 0.991. Measured scale ~0.0103, set to 0.01. Unfiltered: frame-to-frame step std 0.33 m vs 0.06 m for TRACK_A LAT_DIST. Empty = 40.92.";
+CM_ SG_ 443 ANGLE_HINT "Tentative. corr 0.90 with atan2(LAT,LONG), ~1 deg/bit, always 0 within +-5 deg.";
+CM_ BO_ 353 "Ego motion sent to the radar. Toyota checksum. Same layout as DSU_SPEED in _toyota_2017.dbc, but FORWARD_SPEED must be UNSIGNED: raw exceeds 0x8000 above ~98 km/h.";
+CM_ SG_ 353 FORWARD_SPEED "Matches carState.vEgo, resid 0.11 km/h. 0x1E00 at standstill.";
+CM_ SG_ 353 STEER_ANGLE "Tentative. corr 0.99 with carState.steeringAngleDeg (v>3 m/s), ~1 deg/bit.";
+CM_ BO_ 416 "Sent by radar (shares counter cadence). Toyota checksum.";
+CM_ SG_ 416 ROAD_RADIUS "Tentative road radius estimate. 0x7FFF = invalid, +-12700 = saturated (near straight). 1/raw corr 0.74 with model lane curvature, same sign as model (right positive). Scale unconfirmed (~1-2 m/bit).";
+CM_ SG_ 416 FRAME_COUNTER "Increments by 1 per message (20 Hz).";
+CM_ BO_ 976 "Left road edge / guardrail lateral offset, near bins. 10 Hz. 0x80 (-12.8) = no detection. All invalid while ego is stopped. corr 0.6-0.8 with modelV2.roadEdges[0]; reads ~1 m inside the model edge. EDGE_L_02 is rarely valid.";
+CM_ BO_ 977 "Left road edge, far bins (continues ROAD_EDGE_L_1). Bins go from near to far (~0 to ~120 m); exact spacing unconfirmed.";
+CM_ BO_ 978 "Right road edge / guardrail lateral offset, near bins. Same encoding as 976, positive = right. corr 0.62-0.79 with modelV2.roadEdges[1]. EDGE_R_02 is rarely valid.";
+CM_ BO_ 979 "Right road edge, far bins (continues ROAD_EDGE_R_1).";
 CM_ SG_ 291 RADAR_STATUS "Goes to 0 when radar is initializing, or car is at a standstill in non-US cars. Goes to 3 when INVALID_COUNTER is >= 2659 and throws dirty radar disable alert, or ACC is in non-adaptive mode.";
 CM_ SG_ 291 INVALID_COUNTER "Unit unknown. Observed to rise when car is moving and radar is obstructed (object, snow, rain). Drops when obstruction is removed. Baseline is not the same across cars.";
 CM_ SG_ 291 RADAR_PRE_FAULT "Goes to 3 when INVALID_COUNTER is >= 1358.";
