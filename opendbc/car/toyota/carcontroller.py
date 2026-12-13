@@ -12,6 +12,7 @@ from opendbc.car.toyota.values import CAR, NO_STOP_TIMER_CAR, TSS2_CAR, \
                                         CarControllerParams, ToyotaFlags
 from opendbc.can import CANPacker
 
+from opendbc.sunnypilot.car.toyota.enhanced_bsm import EnhancedBsmCarController
 from opendbc.sunnypilot.car.toyota.gas_interceptor import GasInterceptorCarController
 from opendbc.sunnypilot.car.toyota.values import ToyotaFlagsSP, TSS2_SMOOTH_KI
 
@@ -90,11 +91,13 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     self.secoc_acc_message_counter = 0
     self.secoc_prev_reset_counter = 0
 
+    self.enhanced_bsm = EnhancedBsmCarController()
+
     self._brake_hold_state = BRAKE_HOLD_IDLE
-    self.brake_hold_active: bool = False
     self._brake_hold_counter: int = 0
     self._prev_brake_pressed: bool = False
     self._speed_gear_lock = False
+    self.brake_hold_active: bool = False
 
   def update(self, CC, CC_SP, CS, now_nanos):
     actuators = CC.actuators
@@ -337,6 +340,9 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     # keep radar disabled
     if self.frame % 20 == 0 and self.CP.flags & ToyotaFlags.DISABLE_RADAR.value:
       can_sends.append(make_tester_present_msg(0x750, 0, 0xF))
+
+    if self.CP_SP.flags & ToyotaFlagsSP.ENHANCED_BSM:
+      can_sends.extend(self.enhanced_bsm.update(CS, self.frame))
 
     new_actuators = actuators.as_builder()
     new_actuators.steerControlType = self.steer_control_type
