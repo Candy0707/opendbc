@@ -227,6 +227,13 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     packer.make_can_msg("RSA3", 0, values3),
   ]
 
+def create_cruise_buttons(packer, accel=False, decel=False):
+  values = {
+    "CRUISE_RES_BTN": accel,
+    "CRUISE_SET_BTN": decel,
+  }
+  return packer.make_can_msg("CLUTCH", 0, values)
+
 def toyota_checksum(address: int, sig, d: bytearray) -> int:
   s = len(d)
   addr = address

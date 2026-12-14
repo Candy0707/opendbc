@@ -9,8 +9,9 @@
   {0x489, 0, 8, .check_relay = true}, {0x48A, 0, 8, .check_relay = true}, {0x48B, 0, 8, .check_relay = true}, /*RSA*/
 #define TOYOTA_COMMON_TX_MSGS \
   TOYOTA_BASE_TX_MSGS \
-  {0x2E4, 0, 5, .check_relay = true}, \
-  {0x343, 0, 8, .check_relay = false},  /* ACC cancel cmd */  \
+  {0x2E4, 0, 5, .check_relay = true},  \
+  {0x343, 0, 8, .check_relay = false}, /* ACC cancel cmd */ \
+  {0x361, 0, 8, .check_relay = false}, /*ICBM*/ \
 
 #define TOYOTA_COMMON_SECOC_TX_MSGS \
   TOYOTA_BASE_TX_MSGS \

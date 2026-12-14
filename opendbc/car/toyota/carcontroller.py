@@ -15,6 +15,7 @@ from opendbc.can import CANPacker
 from opendbc.sunnypilot.car.toyota.enhanced_bsm import EnhancedBsmCarController
 from opendbc.sunnypilot.car.toyota.gas_interceptor import GasInterceptorCarController
 from opendbc.sunnypilot.car.toyota.values import ToyotaFlagsSP, TSS2_SMOOTH_KI
+from opendbc.sunnypilot.car.toyota.icbm import IntelligentCruiseButtonManagementInterface
 
 Ecu = structs.CarParams.Ecu
 LongCtrlState = structs.CarControl.Actuators.LongControlState
@@ -59,10 +60,11 @@ def get_long_tune(CP, params, CP_SP):
                        rate=1 / (DT_CTRL * 3))
 
 
-class CarController(CarControllerBase, GasInterceptorCarController):
+class CarController(CarControllerBase, GasInterceptorCarController, IntelligentCruiseButtonManagementInterface):
   def __init__(self, dbc_names, CP, CP_SP):
     CarControllerBase.__init__(self, dbc_names, CP, CP_SP)
     GasInterceptorCarController.__init__(self, CP, CP_SP)
+    IntelligentCruiseButtonManagementInterface.__init__(self, CP, CP_SP)
     self.params = CarControllerParams(self.CP)
     self.steer_control_type = self.CP.steerControlType
     self.last_torque = 0
@@ -346,6 +348,10 @@ class CarController(CarControllerBase, GasInterceptorCarController):
 
     if self.CP_SP.flags & ToyotaFlagsSP.ENHANCED_BSM:
       can_sends.extend(self.enhanced_bsm.update(CS, self.frame))
+
+    # Intelligent Cruise Button Management
+    if self.CP_SP.intelligentCruiseButtonManagementAvailable:
+      can_sends.extend(IntelligentCruiseButtonManagementInterface.update_icbm(self, CS, CC_SP, self.packer, self.frame))
 
     new_actuators = actuators.as_builder()
     new_actuators.steerControlType = self.steer_control_type
