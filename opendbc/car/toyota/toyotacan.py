@@ -206,13 +206,13 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "SGNNUMP": sign_count,
     "DPSGNREQ": 1,
     "SYNCID2": ((frame // 100) % 15) + 1,
-    "TSRWMSG": 1,
+    "TSRWMSG": 0,
     "SPDUNT": 1,
   }
   # RSA3
   values3 = {
     "OVSPNTM": 2,
-    "NTLVLSPD": 1,
+    "NTLVLSPD": 2,
     "OTSGNNTM": 2,
     "TSRMSW": 1,
     "TSREQPD": 1,
@@ -224,7 +224,7 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
   return [
     packer.make_can_msg("RSA1", 0, values1),
     packer.make_can_msg("RSA2", 0, values2),
-    # packer.make_can_msg("RSA3", 0, values3),
+    packer.make_can_msg("RSA3", 0, values3),
   ]
 
 def create_cruise_buttons(packer, accel=False, decel=False):
