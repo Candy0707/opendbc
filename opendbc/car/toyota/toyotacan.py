@@ -224,7 +224,7 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
   return [
     packer.make_can_msg("RSA1", 0, values1),
     packer.make_can_msg("RSA2", 0, values2),
-    packer.make_can_msg("RSA3", 0, values3),
+    # packer.make_can_msg("RSA3", 0, values3),
   ]
 
 def create_cruise_buttons(packer, accel=False, decel=False):
