@@ -176,23 +176,29 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
   has_ahead = slc.speedLimitAheadValid
   overspeed = has_limit and (v_Ego > slc.speedLimit)
   sign_count = int(has_limit) + int(has_ahead)
-  # RSA1
+  SYNC = ((frame // 100) % 15) + 1
+  # RSA0(0x36D)
+  values0 = {
+    "SET_ME_X1": 1,
+    "SYNCID": SYNC,
+  }
+  # RSA1(0x489)
   values1 = {
     "TSGN1": 1 if has_limit else 0,
     "TSGNHLT1": 1 if overspeed else 0,
     "TSGNGRY1": 0,
     "SPDVAL1": int(round(slc.speedLimit * CV.MS_TO_KPH)),
-    "SPLSGN2": 0,
+    "SPLSGN2": 1,
     "SPLSGN1": 0,
     "TSGN2": 1 if has_ahead else 0,
     "TSGNHLT2": 0,
     "TSGNGRY2": 0,
     "SPDVAL2": int(round(slc.speedLimitAhead * CV.MS_TO_KPH)),
-    "SYNCID1": ((frame // 100) % 15) + 1,
+    "SYNCID1": SYNC,
     "BZRRQ_A": 0,
     "BZRRQ_P": 0,
   }
-  # RSA2
+  # RSA2(0x48A)
   values2 = {
     "TSGN3": 0,
     "TSGNHLT3": 0,
@@ -204,12 +210,12 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "TSGNGRY4": 0,
     "SGNNUMA": 0,
     "SGNNUMP": sign_count,
-    "DPSGNREQ": 1,
-    "SYNCID2": ((frame // 100) % 15) + 1,
+    "DPSGNREQ": 1 if sign_count > 0 else 0,
+    "SYNCID2": SYNC,
     "TSRWMSG": 0,
     "SPDUNT": 1,
   }
-  # RSA3
+  # RSA3(0x48B)
   values3 = {
     "OVSPNTM": 2,
     "NTLVLSPD": 2,
@@ -222,6 +228,7 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "TSRSPU": 1,
   }
   return [
+    packer.make_can_msg("RSA0", 0, values0),
     packer.make_can_msg("RSA1", 0, values1),
     packer.make_can_msg("RSA2", 0, values2),
     packer.make_can_msg("RSA3", 0, values3),
