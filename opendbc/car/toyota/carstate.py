@@ -50,7 +50,6 @@ class CarState(CarStateBase, CarStateExt):
 
     self.pcm_follow_distance = 0
 
-    self.acc_type = 1
     self.lkas_hud = {}
     self.gvc = 0.0
     self.secoc_synchronization = None
@@ -149,8 +148,6 @@ class CarState(CarStateBase, CarStateExt):
       ret.cruiseState.speedCluster = cluster_set_speed * conversion_factor
 
     if self.CP.flags & ToyotaFlags.TSS2 and not self.CP.flags & ToyotaFlags.DISABLE_RADAR.value:
-      if not (self.CP_SP.flags & ToyotaFlagsSP.SMART_DSU.value):
-        self.acc_type = cp_acc.vl["ACC_CONTROL"]["ACC_TYPE"]
       ret.stockFcw = bool(cp_acc.vl["PCS_HUD"]["FCW"])
 
     # some TSS2 cars have low speed lockout permanently set, so ignore on those cars
@@ -158,7 +155,7 @@ class CarState(CarStateBase, CarStateExt):
     # TODO: it is possible to avoid the lockout and gain stop and go if you
     # send your own ACC_CONTROL msg on startup with ACC_TYPE set to 1
     if (not (self.CP.flags & ToyotaFlags.TSS2) and not (self.CP.flags & ToyotaFlags.UNSUPPORTED_DSU)) or \
-       (self.CP.flags & ToyotaFlags.TSS2 and self.acc_type == 1):
+       self.CP.flags & ToyotaFlags.TSS2:
       if self.CP.openpilotLongitudinalControl:
         ret.accFaulted = ret.accFaulted or cp.vl["PCM_CRUISE_2"]["LOW_SPEED_LOCKOUT"] == 2
 
