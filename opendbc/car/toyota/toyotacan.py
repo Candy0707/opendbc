@@ -206,14 +206,14 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "SGNNUMP": sign_count,
     "DPSGNREQ": 1,
     "SYNCID2": ((frame // 100) % 15) + 1,
-    "TSRWMSG": 0,
+    "TSRWMSG": 1,
     "SPDUNT": 1,
   }
   # RSA3
   values3 = {
-    "OVSPNTM": 3,
-    "NTLVLSPD": 3,
-    "OTSGNNTM": 3,
+    "OVSPNTM": 2,
+    "NTLVLSPD": 1,
+    "OTSGNNTM": 2,
     "TSRMSW": 1,
     "TSREQPD": 1,
     "OVSPVALL": 2,
