@@ -188,7 +188,7 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "TSGNHLT1": 1 if overspeed else 0,
     "TSGNGRY1": 0,
     "SPDVAL1": int(round(slc.speedLimit * CV.MS_TO_KPH)),
-    "SPLSGN2": 1,
+    "SPLSGN2": 1 if has_ahead else 0,
     "SPLSGN1": 0,
     "TSGN2": 1 if has_ahead else 0,
     "TSGNHLT2": 0,
