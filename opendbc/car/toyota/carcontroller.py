@@ -337,6 +337,9 @@ class CarController(CarControllerBase, GasInterceptorCarController):
       if (self.frame % 100 == 0 or send_ui) and self.CP.flags & ToyotaFlags.DISABLE_RADAR.value:
         can_sends.append(toyotacan.create_fcw_command(self.packer, fcw_alert))
 
+    if self.frame % 100 == 0:
+      can_sends.extend(toyotacan.create_rsa_commands(self.packer, self.frame, CS.out.vEgo, CC_SP.speedLimit))
+
     # keep radar disabled
     if self.frame % 20 == 0 and self.CP.flags & ToyotaFlags.DISABLE_RADAR.value:
       can_sends.append(make_tester_present_msg(0x750, 0, 0xF))

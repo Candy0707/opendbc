@@ -1,4 +1,5 @@
 from opendbc.car.structs import CarParams
+from opendbc.car.common.conversions import Conversions as CV
 
 SteerControlType = CarParams.SteerControlType
 
@@ -169,6 +170,62 @@ def create_ui_command(packer, steer, chime, left_line, right_line, left_lane_dep
       "LANE_SWAY_TOGGLE",
     ]})
   return packer.make_can_msg("LKAS_HUD", 0, values)
+
+def create_rsa_commands(packer, frame: int, v_Ego, slc):
+  has_limit = slc.speedLimitValid
+  has_ahead = slc.speedLimitAheadValid
+  overspeed = has_limit and (v_Ego > slc.speedLimit)
+  sign_count = int(has_limit) + int(has_ahead)
+  # RSA1
+  values1 = {
+    "TSGN1": 1 if has_limit else 0,
+    "TSGNHLT1": 1 if overspeed else 0,
+    "TSGNGRY1": 0,
+    "SPDVAL1": int(round(slc.speedLimit * CV.MS_TO_KPH)),
+    "SPLSGN2": 0,
+    "SPLSGN1": 0,
+    "TSGN2": 1 if has_ahead else 0,
+    "TSGNHLT2": 0,
+    "TSGNGRY2": 0,
+    "SPDVAL2": int(round(slc.speedLimitAhead * CV.MS_TO_KPH)),
+    "SYNCID1": ((frame // 100) % 15) + 1,
+    "BZRRQ_A": 0,
+    "BZRRQ_P": 0,
+  }
+  # RSA2
+  values2 = {
+    "TSGN3": 0,
+    "TSGNHLT3": 0,
+    "TSGNGRY3": 0,
+    "SPLSGN4": 0,
+    "SPLSGN3": 0,
+    "TSGN4": 0,
+    "TSGNHLT4": 0,
+    "TSGNGRY4": 0,
+    "SGNNUMA": 0,
+    "SGNNUMP": sign_count,
+    "DPSGNREQ": 0,
+    "SYNCID2": ((frame // 100) % 15) + 1,
+    "TSRWMSG": 0,
+    "SPDUNT": 0,
+  }
+  # RSA3
+  values3 = {
+    "OVSPNTM": 3,
+    "NTLVLSPD": 2,
+    "OTSGNNTM": 3,
+    "TSRMSW": 1,
+    "TSREQPD": 1,
+    "OVSPVALL": 2,
+    "OVSPVALM": 5,
+    "OVSPVALH": 10,
+    "TSRSPU": 1,
+  }
+  return [
+    packer.make_can_msg("RSA1", 0, values1),
+    packer.make_can_msg("RSA2", 0, values2),
+    packer.make_can_msg("RSA3", 0, values3),
+  ]
 
 def toyota_checksum(address: int, sig, d: bytearray) -> int:
   s = len(d)
