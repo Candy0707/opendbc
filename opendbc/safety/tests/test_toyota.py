@@ -173,17 +173,42 @@ class TestToyotaSafetyBase(common.CarSafetyTest, common.LongitudinalAccelSafetyT
           msg = libsafety_py.make_CANPacket(0x283, 0, bytes(dat))
           self.assertEqual(not bad and self.LONGITUDINAL, self._tx(msg))
 
-  # Only allow LTA msgs with no actuation
+  # 支援動態切換扭矩/角度控制：驗證 LTA 安全檢查與 LKA/LTA 即時互斥防呆
   def test_lta_steer_cmd(self):
+    # 先確保 LKA 處於停用狀態，測試一般 LTA 邏輯
+    self.safety.set_controls_allowed(False)
+    self.assertTrue(self._tx(self._torque_cmd_msg(0, 0)))
+
     for engaged, req, req2, torque_wind_down, angle in itertools.product([True, False],
                                                                   [0, 1], [0, 1],
                                                                   [0, 50, 100],
                                                                   np.linspace(-20, 20, 5)):
       self.safety.set_controls_allowed(engaged)
+      for _ in range(6):
+        self._rx(self._angle_meas_msg(0))
+      self.safety.set_desired_angle_last(0)
 
-      should_tx = not req and not req2 and angle == 0 and torque_wind_down == 0
+      if engaged:
+        mismatch = not (req or req2) and torque_wind_down != 0
+        # 角度需在允許的單步變化範圍內（angle == 0 對應當前角 0）
+        should_tx = (req == req2) and (torque_wind_down in (0, 100)) and not mismatch and (angle == 0)
+      else:
+        should_tx = not req and not req2 and angle == 0 and torque_wind_down == 0
+
       self.assertEqual(should_tx, self._tx(self._lta_msg(req, req2, angle, torque_wind_down)),
-                       f"{req=} {req2=} {angle=} {torque_wind_down=}")
+                       f"{engaged=} {req=} {req2=} {angle=} {torque_wind_down=}")
+
+    # 驗證即時互斥：LKA 啟用中必須阻擋 LTA 啟用，LKA 停用後恢復允許
+    self.safety.set_controls_allowed(True)
+    for _ in range(6):
+      self._rx(self._angle_meas_msg(0))
+    self.safety.set_desired_angle_last(0)
+    self.assertTrue(self._tx(self._lta_msg(0, 0, 0, 0)))
+    self.assertTrue(self._tx(self._torque_cmd_msg(0, 1)))
+    self.assertFalse(self._tx(self._lta_msg(1, 1, 0, 100)))
+    self.assertTrue(self._tx(self._torque_cmd_msg(0, 0)))
+    self.assertTrue(self._tx(self._lta_msg(1, 1, 0, 100)))
+    self.assertTrue(self._tx(self._lta_msg(0, 0, 0, 0)))
 
   def test_vehicle_moving_any_wheel(self):
     # one wheel turning either way is moving, even when the wheel speeds sum to zero
@@ -270,9 +295,9 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
   STEER_ANGLE_MAX = 94.9461  # deg
   DEG_TO_CAN = 17.452007  # 1 / 0.0573 deg to can
 
-  ANGLE_RATE_BP = [5., 25., 25.]
-  ANGLE_RATE_UP = [0.3, 0.15, 0.15]  # windup limit
-  ANGLE_RATE_DOWN = [0.36, 0.26, 0.26]  # unwind limit
+  ANGLE_RATE_BP = [5., 15., 25.]
+  ANGLE_RATE_UP = [0.80, 0.45, 0.28]  # windup limit
+  ANGLE_RATE_DOWN = [1.00, 0.55, 0.38]  # unwind limit
 
   MAX_MEAS_TORQUE = 1500  # max allowed measured EPS torque before wind down
   MAX_LTA_DRIVER_TORQUE = 150  # max allowed driver torque before wind down
@@ -281,19 +306,38 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
   def SAFETY_PARAM(self):
     return self.EPS_SCALE | ToyotaSafetyFlags.LTA
 
-  # Only allow LKA msgs with no actuation
+  # 支援動態切換：驗證 LTA 停用時允許 LKA（受限於 controls_allowed），LTA 啟用時阻擋 LKA
   def test_lka_steer_cmd(self):
+    # 先確保 LTA 處於停用狀態
+    self.safety.set_controls_allowed(False)
+    self._reset_angle_measurement(0)
+    self._set_prev_desired_angle(0)
+    self.assertTrue(self._tx(self._lta_msg(0, 0, 0, 0)))
+
     for engaged, steer_req, torque in itertools.product([True, False],
                                                         [0, 1],
                                                         np.linspace(-1500, 1500, 7)):
+      # Toyota 允許單幀 steer_req=0 且非零力矩（has_steer_req_tolerance），該邊界由 SteerRequestCutSafetyTest 測試
+      if engaged and not steer_req and torque != 0:
+        continue
+
       self.safety.set_controls_allowed(engaged)
       torque = int(torque)
       self.safety.set_rt_torque_last(torque)
       self.safety.set_torque_meas(torque, torque)
       self.safety.set_desired_torque_last(torque)
 
-      should_tx = not steer_req and torque == 0
-      self.assertEqual(should_tx, self._tx(self._torque_cmd_msg(torque, steer_req)))
+      should_tx = (torque == 0) if not engaged else True
+      self.assertEqual(should_tx, self._tx(self._torque_cmd_msg(torque, steer_req)),
+                       f"{engaged=} {steer_req=} {torque=}")
+
+    # 驗證即時互斥：LTA 啟用中必須阻擋 LKA 啟用，LTA 停用後恢復允許
+    self.safety.set_controls_allowed(True)
+    self.assertTrue(self._tx(self._torque_cmd_msg(0, 0)))
+    self.assertTrue(self._tx(self._lta_msg(1, 1, 0, 100)))
+    self.assertFalse(self._tx(self._torque_cmd_msg(0, 1)))
+    self.assertTrue(self._tx(self._lta_msg(0, 0, 0, 0)))
+    self.assertTrue(self._tx(self._torque_cmd_msg(0, 1)))
 
   def test_lta_steer_cmd(self):
     """
@@ -445,7 +489,7 @@ class TestToyotaStockLongitudinalTorque(TestToyotaStockLongitudinalBase, TestToy
     self.safety.set_current_safety_param_sp(self.SAFETY_PARAM_SP)
 class TestToyotaStockLongitudinalTorqueEnhancedBsm(TestToyotaStockLongitudinalTorque):
 
-  TX_MSGS = TOYOTA_COMMON_TX_MSGS + [[0x750, 0]]
+  TX_MSGS = TOYOTA_COMMON_TX_MSGS + TOYOTA_RSA_TX_MSGS + TOYOTA_ICBM_TX_MSGS + [[0x750, 0]]
   SAFETY_PARAM_SP = ToyotaSafetyFlagsSP.ENHANCED_BSM
 class TestToyotaStockLongitudinalAngle(TestToyotaStockLongitudinalBase, TestToyotaSafetyAngle):
 

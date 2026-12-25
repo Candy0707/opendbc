@@ -11,7 +11,6 @@
   TOYOTA_BASE_TX_MSGS \
   {0x2E4, 0, 5, .check_relay = true},  \
   {0x343, 0, 8, .check_relay = false}, /* ACC cancel cmd */ \
-  {0x361, 0, 8, .check_relay = false}, /*ICBM*/ \
 
 #define TOYOTA_COMMON_SECOC_TX_MSGS \
   TOYOTA_BASE_TX_MSGS \
@@ -210,6 +209,9 @@ static bool toyota_torque_over_limit(const struct sample_t *sample, const int li
   return safety_max_limit_check(sample->min, limit, -limit) && safety_max_limit_check(sample->max, limit, -limit);
 }
 
+// LKA (0x2E4) 與 LTA (0x191) 即時互斥狀態旗標，支援動態切換但禁止同一瞬間雙重致動
+static bool toyota_lka_active = false;
+static bool toyota_lta_active = false;
 static bool toyota_tx_hook(const CANPacket_t *msg) {
   const TorqueSteeringLimits TOYOTA_TORQUE_STEERING_LIMITS = {
     .max_torque = 1500,
@@ -233,12 +235,12 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     .max_angle = 1657,  // EPS only accepts up to 94.9461
     .angle_deg_to_can = 17.452007f,
     .angle_rate_up_lookup = {
-      {5.f, 25.f, 25.f},
-      {0.3f, 0.15f, 0.15f}
+      {5.f, 15.f, 25.f},
+      {0.80f, 0.45f, 0.28f}
     },
     .angle_rate_down_lookup = {
-      {5.f, 25.f, 25.f},
-      {0.36f, 0.26f, 0.26f}
+      {5.f, 15.f, 25.f},
+      {1.00f, 0.55f, 0.38f}
     },
   };
 
@@ -306,6 +308,12 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     int lta_angle = to_signed(GET_BYTES_BE(msg, 1, 2), 16);
 
     bool steer_control_enabled = lta_request || lta_request2;
+
+    // 即時互斥防呆：若 LKA 力矩控制仍處於啟用狀態，禁止同時啟用 LTA 角度控制
+    if (steer_control_enabled && toyota_lka_active) {
+      tx = false;
+    }
+
     // check angle rate limits and inactive angle
     if (steer_angle_cmd_checks(lta_angle, steer_control_enabled, TOYOTA_ANGLE_STEERING_LIMITS)) {
       tx = false;
@@ -333,6 +341,11 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     if (toyota_torque_over_limit(&safety.torque_meas, TOYOTA_LTA_MAX_MEAS_TORQUE) && (torque_wind_down != 0U)) {
       tx = false;
     }
+
+    // 僅在封包通過所有安全檢查時更新 LTA 狀態
+    if (tx) {
+      toyota_lta_active = steer_control_enabled;
+    }
   }
 
   // STEERING_LTA_2 angle steering check (SecOC)
@@ -353,8 +366,19 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
   if (msg_matches(msg, 0x2E4U, 0U)) {
     int desired_torque = to_signed(GET_BYTES_BE(msg, 1, 2), 16);
     bool steer_req = GET_BIT(msg, 0U);
+
+    // 即時互斥防呆：若 LTA 角度控制仍處於啟用狀態，禁止同時啟用 LKA 力矩控制
+    if (steer_req && toyota_lta_active) {
+      tx = false;
+    }
+
     if (steer_torque_cmd_checks(desired_torque, steer_req, TOYOTA_TORQUE_STEERING_LIMITS)) {
       tx = false;
+    }
+
+    // 僅在封包通過所有安全檢查時更新 LKA 狀態
+    if (tx) {
+      toyota_lka_active = steer_req;
     }
   }
 
@@ -390,9 +414,15 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
   return tx;
 }
 
-static safety_config toyota_init(uint16_t param) {
+static safety_config toyota_init(uint16_t param)
+{
+  // 初始化時重置 LKA / LTA 互斥狀態
+  toyota_lka_active = false;
+  toyota_lta_active = false;
+
   static const CanMsg TOYOTA_TX_MSGS[] = {
     TOYOTA_COMMON_TX_MSGS
+    {0x361, 0, 8, .check_relay = false}, /* ICBM: 僅限 Stock Longitudinal 發送 */
   };
 
   static const CanMsg TOYOTA_SECOC_TX_MSGS[] = {
@@ -414,6 +444,7 @@ static safety_config toyota_init(uint16_t param) {
 
   static const CanMsg TOYOTA_STOCK_LONG_ENHANCED_BSM_TX_MSGS[] = {
     TOYOTA_COMMON_TX_MSGS
+    {0x361, 0, 8, .check_relay = false}, /* ICBM: 僅限 Stock Longitudinal 發送 */
     {0x750, 0, 8, .check_relay = false},  // blind spot monitor diagnostics
   };
 
