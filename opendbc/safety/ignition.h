@@ -100,6 +100,22 @@ void ignition_can_hook(const CANPacket_t *msg) {
     }
     prev_counter_psa[msg->bus] = counter;
   }
+
+  // TOYOTA EPS INITIALIZIED
+  if (msg_matches(msg, 0x262U, 0U, 8U)) {
+    // 計算 Toyota 標準 8-bit Checksum：(ID高位 + ID低位 + DLC + data[0..6]) & 0xFF
+    uint8_t checksum = (uint8_t)((0x262U >> 8U) + (0x262U & 0xFFU) + 8U);
+    for (int i = 0; i < 7; i++) {
+      checksum += msg->data[i];
+    }
+
+    // Checksum 吻合時才更新點火狀態，避免跨車廠 ID 衝突誤判
+    if (checksum == msg->data[7]) {
+      // bit 35 (data[4] bit 3, size 1)：1 代表EPS準備完成
+      ignition_can = GET_BIT(msg, 35U);
+      ignition_can_cnt = 0U;
+    }
+  }
 }
 
 #endif  // SAFETY_IGNITION_H
