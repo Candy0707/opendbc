@@ -236,11 +236,11 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     .angle_deg_to_can = 17.452007f,
     .angle_rate_up_lookup = {
       {5.f, 15.f, 25.f},
-      {0.80f, 0.45f, 0.28f}
+      {1.60f, 0.85f, 0.30f}
     },
     .angle_rate_down_lookup = {
       {5.f, 15.f, 25.f},
-      {1.00f, 0.55f, 0.38f}
+      {1.80f, 1.00f, 0.40f}
     },
   };
 

@@ -296,8 +296,8 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
   DEG_TO_CAN = 17.452007  # 1 / 0.0573 deg to can
 
   ANGLE_RATE_BP = [5., 15., 25.]
-  ANGLE_RATE_UP = [0.80, 0.45, 0.28]  # windup limit
-  ANGLE_RATE_DOWN = [1.00, 0.55, 0.38]  # unwind limit
+  ANGLE_RATE_UP = [1.60, 0.85, 0.30]  # windup limit
+  ANGLE_RATE_DOWN = [1.80, 1.00, 0.40]  # unwind limit
 
   MAX_MEAS_TORQUE = 1500  # max allowed measured EPS torque before wind down
   MAX_LTA_DRIVER_TORQUE = 150  # max allowed driver torque before wind down

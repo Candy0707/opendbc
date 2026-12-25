@@ -25,8 +25,8 @@ class CarControllerParams:
     # EPS ignores commands above this angle and causes PCS to fault
     94.9461,  # deg
     # 依實車 rlog 物理上限測試調整為 3 段速度斷點 [5, 15, 25] m/s（50 Hz LTA）：
-    ([5, 15, 25], [0.80, 0.45, 0.28]),
-    ([5, 15, 25], [1.00, 0.55, 0.38]),
+    ([5, 15, 25], [1.60, 0.85, 0.30]),
+    ([5, 15, 25], [1.80, 1.00, 0.40]),
   )
 
   MAX_LTA_DRIVER_TORQUE_ALLOWANCE = 150  # slightly above steering pressed allows some resistance when changing lanes
