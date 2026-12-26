@@ -214,11 +214,6 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
 
     self.last_standstill = CS.out.standstill
 
-    # auto brake hold
-    if self.frame % 2 == 0:
-      if self.CP.flags & ToyotaFlags.TSS2 and CS.pre_collision_2:
-        can_sends.append(self.create_auto_brake_hold_messages(CS, CC))
-
     # handle UI messages
     fcw_alert = hud_control.visualAlert == VisualAlert.fcw
     steer_alert = hud_control.visualAlert in (VisualAlert.steerRequired, VisualAlert.ldw)
@@ -339,15 +334,20 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
       if (self.frame % 100 == 0 or send_ui) and self.CP.flags & ToyotaFlags.DISABLE_RADAR.value:
         can_sends.append(toyotacan.create_fcw_command(self.packer, fcw_alert))
 
-    if self.frame % 100 == 0:
-      can_sends.extend(toyotacan.create_rsa_commands(self.packer, self.frame, CS.out.vEgo, CC_SP.speedLimit))
-
     # keep radar disabled
     if self.frame % 20 == 0 and self.CP.flags & ToyotaFlags.DISABLE_RADAR.value:
       can_sends.append(make_tester_present_msg(0x750, 0, 0xF))
 
     if self.CP_SP.flags & ToyotaFlagsSP.ENHANCED_BSM:
       can_sends.extend(self.enhanced_bsm.update(CS, self.frame))
+
+    # auto brake hold
+    if self.frame % 2 == 0:
+      if CS.pre_collision_2 is not None:
+        can_sends.append(self.create_auto_brake_hold_messages(CS, CC))
+
+    if self.frame % 100 == 0:
+      can_sends.extend(toyotacan.create_rsa_commands(self.packer, self.frame, CS.out.vEgo, CC_SP.speedLimit))
 
     # Intelligent Cruise Button Management
     if self.CP_SP.intelligentCruiseButtonManagementAvailable:
@@ -365,7 +365,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     return new_actuators, can_sends
 
     # auto brake hold (https://github.com/AlexandreSato/openpilot)
-  def create_auto_brake_hold_messages(self, CS: structs.CarState, CC: structs.CarControl, brake_hold_allowed_timer: int = 100):
+  def create_auto_brake_hold_messages(self, CS: structs.CarState, CC: structs.CarControl, brake_hold_allowed_timer: int = 25):
 
     gear = CS.out.gearShifter == GearShifter.drive
     speedlock = self.CP_SP.flags & ToyotaFlagsSP.AUTO_BRAKE_HOLD_SPEED
@@ -379,13 +379,9 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
         self._speed_gear_lock = True
 
     standstill_ok = gear and CS.out.standstill and not CS.out.gasPressed
-
     speed_enabled = True if not speedlock else self._speed_gear_lock
-
     cruise_disabled = not CS.out.cruiseState.enabled and speed_enabled
-
     brake_hold_allowed = standstill_ok and cruise_disabled
-
     brake_pressed = CS.out.brakePressed
     brake_pressed_edge = brake_pressed and not self._prev_brake_pressed
 
