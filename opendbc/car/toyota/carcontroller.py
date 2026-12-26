@@ -357,7 +357,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     new_actuators.steerControlType = self.steer_control_type
     new_actuators.torque = apply_torque / self.params.STEER_MAX
     new_actuators.torqueOutputCan = apply_torque
-    new_actuators.steeringAngleDeg = self.last_angle
+    new_actuators.steeringAngleDeg = self.last_angle - CS.out.steeringAngleOffsetDeg
     new_actuators.accel = self.accel
     new_actuators.gas = self.gas
 
