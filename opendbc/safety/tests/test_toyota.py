@@ -20,7 +20,7 @@ TOYOTA_COMMON_LONG_TX_MSGS = [[0x283, 0], [0x2E6, 0], [0x2E7, 0], [0x33E, 0], [0
                               [0x411, 0],  # PCS_HUD
                               [0x750, 0]]  # radar diagnostic address
 
-TOYOTA_RSA_ADDRS = (0x36D, 0x489, 0x48A, 0x48B)
+TOYOTA_RSA_ADDRS = (0x36D, 0x489, 0x48A)
 TOYOTA_RSA_TX_MSGS = [[a, 0] for a in TOYOTA_RSA_ADDRS]
 TOYOTA_ICBM_TX_MSGS = [[0x361, 0]]
 GAS_INTERCEPTOR_TX_MSGS = [[0x200, 0]]

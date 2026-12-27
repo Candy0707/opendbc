@@ -171,67 +171,56 @@ def create_ui_command(packer, steer, chime, left_line, right_line, left_lane_dep
     ]})
   return packer.make_can_msg("LKAS_HUD", 0, values)
 
-def create_rsa_commands(packer, frame: int, is_metric: bool, v_Ego, speedLimit):
-  conversion_factor = CV.KPH_TO_MS if is_metric else CV.MPH_TO_MS
+def create_rsa_commands(packer, frame: int, is_metric: bool, vEgo: float, speedLimit):
+  conversion_factor = CV.MS_TO_KPH if is_metric else CV.MS_TO_MPH
+  TSGN = 0x01 if is_metric else 0x24
   has_limit = speedLimit.speedLimitValid
-  overspeed = has_limit and (v_Ego > speedLimit.speedLimitFinal)
+  overspeed = has_limit and (vEgo > speedLimit.speedLimitFinal)
   sign_count = int(has_limit)
   SYNC = ((frame // 100) % 15) + 1
   # RSA0(0x36D)
   values0 = {
-    "SET_ME_X1": 1,
     "SYNCID": SYNC,
   }
   # RSA1(0x489)
   values1 = {
-    "TSGN1": 1 if has_limit else 0,
-    "TSGNHLT1": 1 if overspeed else 0,
-    "TSGNGRY1": 0,
-    "SPDVAL1": int(round(speedLimit.speedLimit * conversion_factor)) if has_limit else 0,
-    "SPLSGN2": 0,
-    "SPLSGN1": 0,
-    "TSGN2": 0,
-    "TSGNHLT2": 0,
-    "TSGNGRY2": 0,
-    "SPDVAL2": 0,
+    "TSGN1": TSGN if has_limit else 0xff,
+    "TSGNHLT1": 0x01 if overspeed else 0x00,
+    "TSGNGRY1": 0x00,
+    "SPDVAL1": int(round(speedLimit.speedLimit * conversion_factor)) if has_limit else 0x00,
+    "SPLSGN2": 0x00,
+    "SPLSGN1": 0x00,
+    "TSGN2": 0x00,
+    "TSGNHLT2": 0x00,
+    "TSGNGRY2": 0x00,
+    "SET_ME_X1": 0x01,
+    "SPDVAL2": 0x00,
     "SYNCID1": SYNC,
-    "BZRRQ_A": 0,
-    "BZRRQ_P": 0,
+    "BZRRQ_A": 0x00,
+    "BZRRQ_P": 0x00,
   }
   # RSA2(0x48A)
   values2 = {
-    "TSGN3": 0,
-    "TSGNHLT3": 0,
-    "TSGNGRY3": 0,
-    "SPLSGN4": 0,
-    "SPLSGN3": 0,
-    "TSGN4": 0,
-    "TSGNHLT4": 0,
-    "TSGNGRY4": 0,
-    "SGNNUMA": 0,
-    "SGNNUMP": sign_count,
-    "DPSGNREQ": 1 if sign_count > 0 else 0,
+    "TSGN3": 0x00,
+    "TSGNHLT3": 0x00,
+    "TSGNGRY3": 0x00,
+    "SPLSGN4": 0x00,
+    "SPLSGN3": 0x00,
+    "TSGN4": 0x00,
+    "TSGNHLT4": 0x00,
+    "TSGNGRY4": 0x00,
+    "SET_ME_X1": 0x01,
+    "SGNNUMA": 0x00,
+    "SGNNUMP": 0x01,
+    "DPSGNREQ": 0x01 if sign_count > 1 else 0x00,
     "SYNCID2": SYNC,
-    "TSRWMSG": 0,
-    "SPDUNT": 1 if is_metric else 0,
-  }
-  # RSA3(0x48B)
-  values3 = {
-    "OVSPNTM": 2,
-    "NTLVLSPD": 2,
-    "OTSGNNTM": 2,
-    "TSRMSW": 1,
-    "TSREQPD": 1,
-    "OVSPVALL": 2,
-    "OVSPVALM": 5,
-    "OVSPVALH": 10,
-    "TSRSPU": 1 if is_metric else 0,
+    "TSRWMSG": 0x00,
+    "SPDUNT": 0x01 if is_metric else 0x02,
   }
   return [
     packer.make_can_msg("RSA0", 0, values0),
     packer.make_can_msg("RSA1", 0, values1),
     packer.make_can_msg("RSA2", 0, values2),
-    packer.make_can_msg("RSA3", 0, values3),
   ]
 
 def create_cruise_buttons(packer, accel=False, decel=False):

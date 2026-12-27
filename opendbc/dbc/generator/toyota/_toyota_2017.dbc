@@ -238,7 +238,6 @@ BO_ 869 DSU_CRUISE: 7 DSU
  SG_ LEAD_REL_ACCEL : 47|8@0- (1,0) [0|255] "m/s" XXX
 
 BO_ 877 RSA0: 8 FCM
- SG_ SET_ME_X1 : 33|1@0+ (1,0) [0|1] "" XXX
  SG_ SYNCID : 59|4@0+ (1,0) [0|15] "" XXX
 
 BO_ 898 AIR_CONDITIONER: 8 XXX
@@ -421,6 +420,7 @@ BO_ 1161 RSA1: 8 FCM
  SG_ TSGN2 : 39|8@0+ (1,0) [0|0] "" XXX
  SG_ TSGNHLT2 : 41|2@0+ (1,0) [0|0] "" XXX
  SG_ TSGNGRY2 : 44|3@0+ (1,0) [0|0] "" XXX
+ SG_ SET_ME_X1 : 45|1@0+ (1,0) [0|1] "" XXX
  SG_ SPDVAL2 : 55|8@0+ (1,0) [0|0] "" XXX
  SG_ SYNCID1 : 59|4@0+ (1,0) [0|0] "" XXX
  SG_ BZRRQ_A : 61|2@0+ (1,0) [0|0] "" XXX
@@ -435,6 +435,7 @@ BO_ 1162 RSA2: 8 FCM
  SG_ TSGN4 : 39|8@0+ (1,0) [0|0] "" XXX
  SG_ TSGNHLT4 : 41|2@0+ (1,0) [0|0] "" XXX
  SG_ TSGNGRY4 : 44|3@0+ (1,0) [0|0] "" XXX
+ SG_ SET_ME_X1 : 45|1@0+ (1,0) [0|1] "" XXX
  SG_ SGNNUMA : 50|3@0+ (1,0) [0|0] "" XXX
  SG_ SGNNUMP : 53|3@0+ (1,0) [0|0] "" XXX
  SG_ DPSGNREQ : 54|1@0+ (1,0) [0|0] "" XXX
