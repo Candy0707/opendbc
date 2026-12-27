@@ -137,6 +137,10 @@ class CarInterface(CarInterfaceBase):
       ret.flags |= ToyotaFlagsSP.USING_ANGLE_CONTROL.value
       stock_cp.safetyConfigs[0].safetyParam |= ToyotaSafetyFlags.LTA.value
 
+      # 角度延遲較久 預設高延遲
+      ret.steerActuatorDelay = 0.18
+      ret.steerLimitTimer = 0.4
+
     # Detect smartDSU, which intercepts ACC_CMD from the DSU (or radar) allowing openpilot to send it
     # 0x2AA is sent by a similar device which intercepts the radar instead of DSU on NO_DSU_CARs
     if 0x2FF in fingerprint[0] or (0x2AA in fingerprint[0] and candidate in NO_DSU_CAR):
