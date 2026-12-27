@@ -133,7 +133,7 @@ class CarInterface(CarInterfaceBase):
       ret.safetyParam |= ToyotaSafetyFlagsSP.UNSUPPORTED_DSU
 
     # 有 STEERING_LTA 才允許啟用 且原生是扭矩控制車種
-    if 0x191 in fingerprint[0] and stock_cp.SteerControlType.torque:
+    if 0x191 in fingerprint[0] and stock_cp.steerControlType == SteerControlType.torque:
       ret.flags |= ToyotaFlagsSP.USING_ANGLE_CONTROL.value
       stock_cp.safetyConfigs[0].safetyParam |= ToyotaSafetyFlags.LTA.value
 

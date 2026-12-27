@@ -171,11 +171,11 @@ def create_ui_command(packer, steer, chime, left_line, right_line, left_lane_dep
     ]})
   return packer.make_can_msg("LKAS_HUD", 0, values)
 
-def create_rsa_commands(packer, frame: int, v_Ego, slc):
-  has_limit = slc.speedLimitValid
-  has_ahead = slc.speedLimitAheadValid
-  overspeed = has_limit and (v_Ego > slc.speedLimit)
-  sign_count = int(has_limit) + int(has_ahead)
+def create_rsa_commands(packer, frame: int, is_metric: bool, v_Ego, speedLimit):
+  conversion_factor = CV.KPH_TO_MS if is_metric else CV.MPH_TO_MS
+  has_limit = speedLimit.speedLimitValid
+  overspeed = has_limit and (v_Ego > speedLimit.speedLimitFinal)
+  sign_count = int(has_limit)
   SYNC = ((frame // 100) % 15) + 1
   # RSA0(0x36D)
   values0 = {
@@ -187,13 +187,13 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "TSGN1": 1 if has_limit else 0,
     "TSGNHLT1": 1 if overspeed else 0,
     "TSGNGRY1": 0,
-    "SPDVAL1": int(round(slc.speedLimit * CV.MS_TO_KPH)),
-    "SPLSGN2": 1 if has_ahead else 0,
+    "SPDVAL1": int(round(speedLimit.speedLimit * conversion_factor)) if has_limit else 0,
+    "SPLSGN2": 0,
     "SPLSGN1": 0,
-    "TSGN2": 1 if has_ahead else 0,
+    "TSGN2": 0,
     "TSGNHLT2": 0,
     "TSGNGRY2": 0,
-    "SPDVAL2": int(round(slc.speedLimitAhead * CV.MS_TO_KPH)),
+    "SPDVAL2": 0,
     "SYNCID1": SYNC,
     "BZRRQ_A": 0,
     "BZRRQ_P": 0,
@@ -213,7 +213,7 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "DPSGNREQ": 1 if sign_count > 0 else 0,
     "SYNCID2": SYNC,
     "TSRWMSG": 0,
-    "SPDUNT": 1,
+    "SPDUNT": 1 if is_metric else 0,
   }
   # RSA3(0x48B)
   values3 = {
@@ -225,7 +225,7 @@ def create_rsa_commands(packer, frame: int, v_Ego, slc):
     "OVSPVALL": 2,
     "OVSPVALM": 5,
     "OVSPVALH": 10,
-    "TSRSPU": 1,
+    "TSRSPU": 1 if is_metric else 0,
   }
   return [
     packer.make_can_msg("RSA0", 0, values0),

@@ -115,6 +115,24 @@ class IntelligentCruiseButtonManagement:
     increase = auto()
     decrease = auto()
 
+@auto_dataclass
+class SpeedLimitResolver:
+  speedLimit: float = auto_field()
+  distToSpeedLimit: float = auto_field()
+  source: 'SpeedLimitResolver.Source' = field(
+    default_factory=lambda: SpeedLimitResolver.Source.none
+  )
+  speedLimitOffset: float = auto_field()
+  speedLimitLast: float = auto_field()
+  speedLimitFinal: float = auto_field()
+  speedLimitFinalLast: float = auto_field()
+  speedLimitValid: bool = auto_field()
+  speedLimitLastValid: bool = auto_field()
+
+  class Source(StrEnum):
+    none = auto()
+    car = auto()
+    map = auto()
 
 @auto_dataclass
 class LeadData:
@@ -144,6 +162,7 @@ class CarControlSP:
   leadOne: 'LeadData' = field(default_factory=lambda: LeadData())
   leadTwo: 'LeadData' = field(default_factory=lambda: LeadData())
   intelligentCruiseButtonManagement: 'IntelligentCruiseButtonManagement' = field(default_factory=lambda: IntelligentCruiseButtonManagement())
+  speedLimit: 'SpeedLimitResolver' = field(default_factory=lambda: SpeedLimitResolver())
 
   @auto_dataclass
   class Param:

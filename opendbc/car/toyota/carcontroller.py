@@ -356,7 +356,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
         can_sends.append(self.create_auto_brake_hold_messages(CS, CC))
 
     if self.frame % 100 == 0:
-      can_sends.extend(toyotacan.create_rsa_commands(self.packer, self.frame, CS.out.vEgo, CC_SP.speedLimit))
+      can_sends.extend(toyotacan.create_rsa_commands(self.packer, self.frame, CS.is_metric, CS.out.vEgo, CC_SP.speedLimit))
 
     # Intelligent Cruise Button Management
     if self.CP_SP.intelligentCruiseButtonManagementAvailable:
