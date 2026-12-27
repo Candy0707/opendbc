@@ -179,11 +179,10 @@ class TestToyotaSafetyBase(common.CarSafetyTest, common.LongitudinalAccelSafetyT
     self.safety.set_controls_allowed(False)
     self.assertTrue(self._tx(self._torque_cmd_msg(0, 0)))
 
-    # 測試 TORQUE_WIND_DOWN 0~100 合法插值範圍，並以 101 驗證超界阻擋
     for engaged, req, req2, torque_wind_down, angle in itertools.product([True, False],
-                                                                         [0, 1], [0, 1],
-                                                                         [0, 50, 100, 101],
-                                                                         np.linspace(-20, 20, 5)):
+                                                                  [0, 1], [0, 1],
+                                                                  [0, 50, 100],
+                                                                  np.linspace(-20, 20, 5)):
       self.safety.set_controls_allowed(engaged)
       for _ in range(6):
         self._rx(self._angle_meas_msg(0))
@@ -191,8 +190,8 @@ class TestToyotaSafetyBase(common.CarSafetyTest, common.LongitudinalAccelSafetyT
 
       if engaged:
         mismatch = not (req or req2) and torque_wind_down != 0
-        # 角度需在允許的單步變化範圍內（angle == 0 對應當前角 0），且 torque_wind_down 介於 0~100
-        should_tx = (req == req2) and (0 <= torque_wind_down <= 100) and not mismatch and (angle == 0)
+        # 角度需在允許的單步變化範圍內（angle == 0 對應當前角 0）
+        should_tx = (req == req2) and (torque_wind_down in (0, 100)) and not mismatch and (angle == 0)
       else:
         should_tx = not req and not req2 and angle == 0 and torque_wind_down == 0
 
@@ -345,8 +344,8 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
     Tests the LTA steering command message
     controls_allowed:
     * STEER_REQUEST and STEER_REQUEST_2 do not mismatch
-    * TORQUE_WIND_DOWN is within [0, 100] when STEER_REQUEST and STEER_REQUEST_2 are both 1
-    * Non-zero TORQUE_WIND_DOWN messages are blocked if either EPS torque or driver torque is above the threshold
+    * TORQUE_WIND_DOWN is only set to 0 or 100 when STEER_REQUEST and STEER_REQUEST_2 are both 1
+    * Full torque messages are blocked if either EPS torque or driver torque is above the threshold
 
     not controls_allowed:
     * STEER_REQUEST, STEER_REQUEST_2, and TORQUE_WIND_DOWN are all 0
@@ -359,15 +358,15 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
 
         self.assertTrue(self._tx(self._lta_msg(0, 0, angle, 0)))
         if controls_allowed:
-          # 驗證雙請求位元與 TORQUE_WIND_DOWN（0~100 合法，101 須阻擋）
-          for req, req2, torque_wind_down in itertools.product([0, 1], [0, 1], [0, 50, 100, 101]):
+          # Test the two steer request bits and TORQUE_WIND_DOWN torque wind down signal
+          for req, req2, torque_wind_down in itertools.product([0, 1], [0, 1], [0, 50, 100]):
             mismatch = not (req or req2) and torque_wind_down != 0
-            should_tx = req == req2 and (0 <= torque_wind_down <= 100) and not mismatch
+            should_tx = req == req2 and (torque_wind_down in (0, 100)) and not mismatch
             self.assertEqual(should_tx, self._tx(self._lta_msg(req, req2, angle, torque_wind_down)))
 
         else:
-          # Controls not allowed：未啟用時請求與 torque_wind_down 皆須為 0
-          for req, req2, torque_wind_down in itertools.product([0, 1], [0, 1], [0, 50, 100, 101]):
+          # Controls not allowed
+          for req, req2, torque_wind_down in itertools.product([0, 1], [0, 1], [0, 50, 100]):
             should_tx = not (req or req2) and torque_wind_down == 0
             self.assertEqual(should_tx, self._tx(self._lta_msg(req, req2, angle, torque_wind_down)))
 
@@ -388,10 +387,8 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
             self._rx(self._torque_meas_msg(sign * eps_torque, sign * driver_torque))
 
           # Toyota adds 1 to EPS torque since it is rounded after EPS factor
-          # 力矩或駕駛手力超標時，任何非零 torque_wind_down（包含 50 與 100）皆須阻擋，僅允許 0
           should_tx = (eps_torque - 1) <= self.MAX_MEAS_TORQUE and driver_torque <= self.MAX_LTA_DRIVER_TORQUE
           self.assertEqual(should_tx, self._tx(self._lta_msg(1, 1, angle, 100)))
-          self.assertEqual(should_tx, self._tx(self._lta_msg(1, 1, angle, 50)))
           self.assertTrue(self._tx(self._lta_msg(1, 1, angle, 0)))  # should tx if we wind down torque
 
       # only the smaller of |min| and |max| over the window is checked

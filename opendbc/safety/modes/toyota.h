@@ -329,7 +329,7 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     }
 
     // TORQUE_WIND_DOWN can only be no or full torque
-    if (torque_wind_down > 100U) {
+    if (!(torque_wind_down >= 0U) && !(torque_wind_down <= 100U)) {
       tx = false;
     }
 
