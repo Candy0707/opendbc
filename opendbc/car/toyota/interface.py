@@ -138,7 +138,7 @@ class CarInterface(CarInterfaceBase):
       stock_cp.safetyConfigs[0].safetyParam |= ToyotaSafetyFlags.LTA.value
 
       # 角度延遲較久 預設高延遲
-      stock_cp.steerActuatorDelay = 0.18
+      stock_cp.steerActuatorDelay = 0.6
       stock_cp.steerLimitTimer = 0.4
 
     # Detect smartDSU, which intercepts ACC_CMD from the DSU (or radar) allowing openpilot to send it
