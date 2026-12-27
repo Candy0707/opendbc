@@ -46,8 +46,8 @@ MAX_USER_TORQUE = 500
 
 def get_long_tune(CP, params, CP_SP):
   if CP.flags & ToyotaFlags.TSS2:
-    kiBP = [0., 3., 5., 10., 25., 36.]
-    kiV = [0.46, 0.46, 0.31, 0.22, 0.20, 0.19]
+    kiBP = [2., 5.]
+    kiV = [0.5, 0.25]
   else:
     kiBP = [0., 5., 35.]
     kiV = [3.6, 2.4, 1.5]
@@ -66,9 +66,9 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     GasInterceptorCarController.__init__(self, CP, CP_SP)
     IntelligentCruiseButtonManagementInterface.__init__(self, CP, CP_SP)
     self.params = CarControllerParams(self.CP)
-    self.steer_control_type = self.CP.steerControlType
     self.last_torque = 0
     self.last_angle = 0
+    self.last_lta_active = False
     self.alert_active = False
     self.last_standstill = False
     self.standstill_req = False
@@ -106,8 +106,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     stopping = actuators.longControlState == LongCtrlState.stopping
     hud_control = CC.hudControl
     pcm_cancel_cmd = CC.cruiseControl.cancel
-    lat_active = CC.latActive and abs(CS.out.steeringTorque) < MAX_USER_TORQUE
-    self.steer_control_type = actuators.steerControlType
+    steer_active = CC.latActive and abs(CS.out.steeringTorque) < MAX_USER_TORQUE
 
     if len(CC.orientationNED) == 3:
       self.pitch.update(CC.orientationNED[1])
@@ -128,16 +127,25 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
         if int(CS.secoc_synchronization['AUTHENTICATOR']) != expected_mac:
           carlog.error("SecOC synchronization MAC mismatch, wrong key?")
 
+    # *** steer cmd ***
+    torque_active = False
+    angle_active = False
+    match actuators.steerControlType:
+      case SteerControlType.torque:
+        # LTA 只有 50 Hz 且排在 LKA 之後送出：角度切回扭力時，須等 LTA 關閉封包已送出再開 LKA，避免被 panda 互斥擋掉
+        torque_active = steer_active and not self.last_lta_active
+      case SteerControlType.angle:
+        angle_active = steer_active
+
     # *** steer torque ***
-    lka_enabled = lat_active and self.steer_control_type == SteerControlType.torque
     new_torque = int(round(actuators.torque * self.params.STEER_MAX))
     apply_torque = apply_meas_steer_torque_limits(new_torque, self.last_torque, CS.out.steeringTorqueEps, self.params)
 
     # >100 degree/sec steering fault prevention
-    self.steer_rate_counter, lka_action = common_fault_avoidance(abs(CS.out.steeringRateDeg) >= MAX_STEER_RATE, lka_enabled,
+    self.steer_rate_counter, apply_steer_req = common_fault_avoidance(abs(CS.out.steeringRateDeg) >= MAX_STEER_RATE, torque_active,
                                                                 self.steer_rate_counter, MAX_STEER_RATE_FRAMES)
 
-    if not lka_enabled:
+    if not torque_active:
       apply_torque = 0
 
     self.last_torque = apply_torque
@@ -145,7 +153,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     # toyota can trace shows STEERING_LKA at 42Hz, with counter adding alternatively 1 and 2;
     # sending it at 100Hz seem to allow a higher rate limit, as the rate limit seems imposed
     # on consecutive messages
-    steer_command = toyotacan.create_steer_command(self.packer, apply_torque, lka_action)
+    steer_command = toyotacan.create_steer_command(self.packer, apply_torque, apply_steer_req)
     if self.CP.flags & ToyotaFlags.SECOC.value:
       # TODO: check if this slow and needs to be done by the CANPacker
       steer_command = add_mac(self.secoc_key,
@@ -157,17 +165,18 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     can_sends.append(steer_command)
 
     # STEERING_LTA does not seem to allow more rate by sending faster, and may wind up easier
-    if self.frame % 2 == 0 and self.CP_SP.flags & ToyotaFlagsSP.USING_ANGLE_CONTROL:
-      lta_active = lat_active and self.steer_control_type == SteerControlType.angle
+    if self.frame % 2 == 0 and self.CP.carFingerprint in TSS2_CAR:
+      # 更新本次實際排入送出的 LTA 致動狀態，供下一幀 LKA 互斥判斷使用
+      self.last_lta_active = angle_active
 
       # not LTA active, use current steering angle
-      new_angle = actuators.steeringAngleDeg if lta_active else CS.out.steeringAngleDeg
+      new_angle = actuators.steeringAngleDeg if angle_active else CS.out.steeringAngleDeg
       # EPS uses the torque sensor angle to control with, offset to compensate
       apply_angle = new_angle + CS.out.steeringAngleOffsetDeg
       # Angular rate limit based on speed
       self.last_angle = apply_std_steer_angle_limits(apply_angle, self.last_angle, CS.out.vEgoRaw,
                                                       CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
-                                                      lta_active, self.params.ANGLE_LIMITS)
+                                                      angle_active, self.params.ANGLE_LIMITS)
 
       # cut steering torque with TORQUE_WIND_DOWN when either EPS torque or driver torque is above
       # the threshold, to limit max lateral acceleration and for driver torque blending respectively.
@@ -175,9 +184,9 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
                                abs(CS.out.steeringTorque) < self.params.MAX_LTA_DRIVER_TORQUE_ALLOWANCE)
 
       # TORQUE_WIND_DOWN at 0 ramps down torque at roughly the max down rate of 1500 units/sec
-      torque_wind_down = 100 if lta_active and full_torque_condition else 0
-      can_sends.append(toyotacan.create_lta_steer_command(self.packer, self.steer_control_type, self.last_angle,
-                                                          lta_active, self.frame // 2, torque_wind_down))
+      torque_wind_down = 100 if angle_active and full_torque_condition else 0
+      can_sends.append(toyotacan.create_lta_steer_command(self.packer, self.CP.steerControlType, self.last_angle,
+                                                          angle_active, self.frame // 2, torque_wind_down))
 
       if self.CP.flags & ToyotaFlags.SECOC.value:
         lta_steer_2 = toyotacan.create_lta_steer_command_2(self.packer, self.frame // 2)
@@ -354,7 +363,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
       can_sends.extend(IntelligentCruiseButtonManagementInterface.update_icbm(self, CS, CC_SP, self.packer, self.frame))
 
     new_actuators = actuators.as_builder()
-    new_actuators.steerControlType = self.steer_control_type
+    new_actuators.steerControlType = actuators.steerControlType
     new_actuators.torque = apply_torque / self.params.STEER_MAX
     new_actuators.torqueOutputCan = apply_torque
     new_actuators.steeringAngleDeg = self.last_angle - CS.out.steeringAngleOffsetDeg
@@ -366,7 +375,6 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
 
     # auto brake hold (https://github.com/AlexandreSato/openpilot)
   def create_auto_brake_hold_messages(self, CS: structs.CarState, CC: structs.CarControl, brake_hold_allowed_timer: int = 25):
-
     gear = CS.out.gearShifter == GearShifter.drive
     speedlock = self.CP_SP.flags & ToyotaFlagsSP.AUTO_BRAKE_HOLD_SPEED
 
