@@ -168,11 +168,16 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
       self.last_angle = apply_std_steer_angle_limits(apply_angle, self.last_angle, CS.out.vEgoRaw,
                                                       CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
                                                       lta_active, self.params.ANGLE_LIMITS)
-      espSteerMax = self.params.STEER_MAX
-      torque_wind_down = np.interp(abs(CS.out.steeringTorqueEps), [espSteerMax + espSteerMax / 10.0, espSteerMax], [100, 0])
-      torque_wind_down = torque_wind_down if abs(CS.out.steeringTorque) < self.params.MAX_LTA_DRIVER_TORQUE_ALLOWANCE and lta_active else 0.0
+
+      # cut steering torque with TORQUE_WIND_DOWN when either EPS torque or driver torque is above
+      # the threshold, to limit max lateral acceleration and for driver torque blending respectively.
+      full_torque_condition = (abs(CS.out.steeringTorqueEps) < self.params.STEER_MAX and
+                               abs(CS.out.steeringTorque) < self.params.MAX_LTA_DRIVER_TORQUE_ALLOWANCE)
+
+      # TORQUE_WIND_DOWN at 0 ramps down torque at roughly the max down rate of 1500 units/sec
+      torque_wind_down = 100 if lta_active and full_torque_condition else 0
       can_sends.append(toyotacan.create_lta_steer_command(self.packer, self.steer_control_type, self.last_angle,
-                                                          lta_active, self.frame // 2, int(round(torque_wind_down))))
+                                                          lta_active, self.frame // 2, torque_wind_down))
 
       if self.CP.flags & ToyotaFlags.SECOC.value:
         lta_steer_2 = toyotacan.create_lta_steer_command_2(self.packer, self.frame // 2)
