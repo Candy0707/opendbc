@@ -169,7 +169,7 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
                                                       CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
                                                       lta_active, self.params.ANGLE_LIMITS)
       espSteerMax = self.params.STEER_MAX
-      torque_wind_down = np.interp(abs(CS.out.steeringTorqueEps), [espSteerMax / 2.0, espSteerMax], [100, 0])
+      torque_wind_down = np.interp(abs(CS.out.steeringTorqueEps), [espSteerMax + espSteerMax / 10.0, espSteerMax], [100, 0])
       torque_wind_down = torque_wind_down if abs(CS.out.steeringTorque) < self.params.MAX_LTA_DRIVER_TORQUE_ALLOWANCE and lta_active else 0.0
       can_sends.append(toyotacan.create_lta_steer_command(self.packer, self.steer_control_type, self.last_angle,
                                                           lta_active, self.frame // 2, int(round(torque_wind_down))))
