@@ -257,7 +257,7 @@ class TestToyotaSafetyTorque(TestToyotaSafetyBase, common.MotorTorqueSteeringSaf
 
   MAX_RATE_UP = 15
   MAX_RATE_DOWN = 25
-  MAX_TORQUE_LOOKUP = [0], [2000]
+  MAX_TORQUE_LOOKUP = [0], [1500]
   MAX_RT_DELTA = 450
   MAX_TORQUE_ERROR = 350
   TORQUE_MEAS_TOLERANCE = 1  # toyota safety adds one to be conservative for rounding
@@ -300,7 +300,7 @@ class TestToyotaSafetyAngle(TestToyotaSafetyBase, common.AngleSteeringSafetyTest
   ANGLE_RATE_UP = [1.60, 0.85, 0.30]  # windup limit
   ANGLE_RATE_DOWN = [1.80, 1.00, 0.40]  # unwind limit
 
-  MAX_MEAS_TORQUE = 2000  # max allowed measured EPS torque before wind down
+  MAX_MEAS_TORQUE = 1500  # max allowed measured EPS torque before wind down
   MAX_LTA_DRIVER_TORQUE = 150  # max allowed driver torque before wind down
 
   @property

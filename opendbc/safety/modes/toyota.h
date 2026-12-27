@@ -214,7 +214,7 @@ static bool toyota_lka_active = false;
 static bool toyota_lta_active = false;
 static bool toyota_tx_hook(const CANPacket_t *msg) {
   const TorqueSteeringLimits TOYOTA_TORQUE_STEERING_LIMITS = {
-    .max_torque = 2000,
+    .max_torque = 1500,
     .max_rate_up = 15,          // ramp up slow
     .max_rate_down = 25,        // ramp down fast
     .max_torque_error = 350,    // max torque cmd in excess of motor torque
@@ -244,7 +244,7 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     },
   };
 
-  const int TOYOTA_LTA_MAX_MEAS_TORQUE = 2000;
+  const int TOYOTA_LTA_MAX_MEAS_TORQUE = 1500;
   const int TOYOTA_LTA_MAX_DRIVER_TORQUE = 150;
 
   // longitudinal limits
