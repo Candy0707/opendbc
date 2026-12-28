@@ -235,12 +235,12 @@ static bool toyota_tx_hook(const CANPacket_t *msg) {
     .max_angle = 1657,  // EPS only accepts up to 94.9461
     .angle_deg_to_can = 17.452007f,
     .angle_rate_up_lookup = {
-      {5.f, 15.f, 25.f},
-      {1.60f, 0.85f, 0.30f}
+      {5.f, 25.f, 25.f},
+      {0.3f, 0.15f, 0.15f}
     },
     .angle_rate_down_lookup = {
-      {5.f, 15.f, 25.f},
-      {1.80f, 1.00f, 0.40f}
+      {5.f, 25.f, 25.f},
+      {0.36f, 0.26f, 0.26f}
     },
   };
 
