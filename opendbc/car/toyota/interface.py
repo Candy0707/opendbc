@@ -66,6 +66,14 @@ class CarInterface(CarInterfaceBase):
           ret.steerActuatorDelay = 0.25
           CarInterfaceBase.configure_torque_tune(candidate, ret.lateralTuning, steering_angle_deadzone_deg=0.2)
 
+    if candidate == CAR.TOYOTA_COROLLA_TSS2:
+      # 福的專屬方向機設定檔案
+      for fw in car_fw:
+        if fw.ecu == "eps" and fw.fwVersion == b'\x018965B1254000\x00\x00\x00\x00':
+          ret.wheelbase = 2.7
+          ret.steerRatio = 14.04
+          ret.steerActuatorDelay = 0.32
+
     elif candidate in (CAR.LEXUS_RX, CAR.LEXUS_RX_TSS2):
       stop_and_go = True
       ret.wheelSpeedFactor = 1.035
@@ -136,10 +144,6 @@ class CarInterface(CarInterfaceBase):
     if 0x191 in fingerprint[0] and stock_cp.steerControlType == SteerControlType.torque:
       ret.flags |= ToyotaFlagsSP.USING_ANGLE_CONTROL.value
       stock_cp.safetyConfigs[0].safetyParam |= ToyotaSafetyFlags.LTA.value
-
-      # 角度延遲較久 預設高延遲
-      stock_cp.steerActuatorDelay = 0.18
-      stock_cp.steerLimitTimer = 0.4
 
     # Detect smartDSU, which intercepts ACC_CMD from the DSU (or radar) allowing openpilot to send it
     # 0x2AA is sent by a similar device which intercepts the radar instead of DSU on NO_DSU_CARs
