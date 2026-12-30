@@ -32,6 +32,7 @@ class CarStateExt:
     self.CP_SP = CP_SP
 
     self.buttons = get_buttons()
+    self.button_events = []
     self.button_states = {button.event_type: False for button in self.buttons}
 
     self.enhanced_bsm = EnhancedBsmCarState()

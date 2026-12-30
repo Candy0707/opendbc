@@ -49,7 +49,6 @@ class CarState(CarStateBase, MadsCarState, CarStateExt):
     self.accurate_steer_angle_seen = False
     self.angle_offset = FirstOrderFilter(None, 60.0, DT_CTRL, initialized=False)
 
-    self.button_events = []
     self.distance_button = 0
 
     self.pcm_follow_distance = 0
@@ -189,6 +188,9 @@ class CarState(CarStateBase, MadsCarState, CarStateExt):
       self.lkas_hud = copy.copy(cp_cam.vl["LKAS_HUD"])
       ret.stockLkas = cp_cam.vl["LKAS_HUD"]["RIGHT_LINE"] == 3 or cp_cam.vl["LKAS_HUD"]["LEFT_LINE"] == 3
 
+    if self.CP.carFingerprint in TSS2_CAR:
+      self.pre_collision_2 = copy.copy(cp_cam.vl["PRE_COLLISION_2"])
+
     if not (self.CP.flags & ToyotaFlags.UNSUPPORTED_DSU):
       self.pcm_follow_distance = cp.vl["PCM_CRUISE_2"]["PCM_FOLLOW_DISTANCE"]
 
@@ -201,8 +203,6 @@ class CarState(CarStateBase, MadsCarState, CarStateExt):
     elif self.CP_SP.flags & ToyotaFlagsSP.SMART_DSU and not self.CP_SP.flags & ToyotaFlagsSP.RADAR_CAN_FILTER:
       self.distance_button = cp.vl["SDSU"]["FD_BUTTON"]
 
-    if self.CP.carFingerprint in TSS2_CAR:
-      self.pre_collision_2 = copy.copy(cp_cam.vl["PRE_COLLISION_2"])
 
     # mads
     MadsCarState.update_mads(self, ret, can_parsers)
