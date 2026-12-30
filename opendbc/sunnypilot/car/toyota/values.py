@@ -4,9 +4,25 @@ Copyright (c) 2021-, Haibin Wen, sunnypilot, and a number of other contributors.
 This file is part of sunnypilot and is licensed under the MIT License.
 See the LICENSE.md file in the root directory for more details.
 """
-
+from collections import namedtuple
 from enum import IntFlag
+from opendbc.car import structs
 
+ButtonType = structs.CarState.ButtonEvent.Type
+Button = namedtuple('Button', ['event_type', 'can_addr', 'can_msg', 'values'])
+
+
+def get_buttons():
+  return [
+    Button(ButtonType.leftBlinker, "BLINKERS_STATE", "TURN_SIGNALS", [1]),
+    Button(ButtonType.rightBlinker, "BLINKERS_STATE", "TURN_SIGNALS", [2]),
+    Button(ButtonType.accelCruise, "CLUTCH", "CRUISE_RES_BTN", [1]),
+    Button(ButtonType.decelCruise, "CLUTCH", "CRUISE_SET_BTN", [1]),
+    Button(ButtonType.cancel, "CLUTCH", "CRUISE_CANCEL_BTN", [1]),
+    Button(ButtonType.mainCruise, "CLUTCH", "CRUISE_ENABLED", [1]),
+    Button(ButtonType.setCruise, "CLUTCH", "CRUISE_SET_BTN", [1]),
+    Button(ButtonType.resumeCruise, "CLUTCH", "CRUISE_RES_BTN", [1]),
+  ]
 
 class ToyotaFlagsSP(IntFlag):
   SMART_DSU = 1

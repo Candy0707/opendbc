@@ -11,7 +11,7 @@ from opendbc.car import Bus, structs
 from opendbc.car.carlog import carlog
 from opendbc.can.parser import CANParser
 from opendbc.car.common.conversions import Conversions as CV
-from opendbc.sunnypilot.car.toyota.values import ToyotaFlagsSP
+from opendbc.sunnypilot.car.toyota.values import ToyotaFlagsSP, get_buttons
 from opendbc.sunnypilot.car.toyota.enhanced_bsm import EnhancedBsmCarState
 
 
@@ -30,6 +30,9 @@ class CarStateExt:
   def __init__(self, CP, CP_SP):
     self.CP = CP
     self.CP_SP = CP_SP
+
+    self.buttons = get_buttons()
+    self.button_states = {button.event_type: False for button in self.buttons}
 
     self.enhanced_bsm = EnhancedBsmCarState()
 
@@ -182,3 +185,14 @@ class CarStateExt:
     # Update traffic signals and speed limit
     self.update_traffic_signals(cp_cam)
     ret_sp.speedLimit = self.calculate_speed_limit()
+
+    button_events = []
+    for button in self.buttons:
+      state = (cp.vl[button.can_addr][button.can_msg] in button.values)
+      if self.button_states[button.event_type] != state:
+        event = structs.CarState.ButtonEvent.new_message()
+        event.type = button.event_type
+        event.pressed = state
+        button_events.append(event)
+      self.button_states[button.event_type] = state
+    self.button_events = button_events
