@@ -42,6 +42,7 @@
 #define TOYOTA_COMMON_RX_CHECKS(lta)                                                                                                       \
   {.msg = {{ 0xaa, 0, 8, 83U, .ignore_checksum = true, .ignore_counter = true}, { 0 }, { 0 }}},      \
   {.msg = {{0x260, 0, 8, 50U, .ignore_counter = true, .ignore_quality_flag=!(lta)}, { 0 }, { 0 }}},  \
+  {.msg = {{0x412, 2, 8,  1U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true, .ignore_frequency_check = true}, { 0 }, { 0 }}},
 
 #define TOYOTA_RX_CHECKS(lta)                                                                                                               \
   TOYOTA_COMMON_RX_CHECKS(lta)                                                                                                              \
@@ -173,6 +174,10 @@ static void toyota_rx_hook(const CANPacket_t *msg) {
 
   if (msg_matches(msg, 0x365U, 0U)) {
     safety.acc_main_on = GET_BIT(msg, 0U);
+  }
+
+  if (msg_matches(msg, 0x412U, 2U)) {
+    safety.mads_button_press = ((msg->data[0] >> 6U) & 0x3U) > 0U ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
   }
 
   // sample gas interceptor
