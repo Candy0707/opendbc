@@ -203,7 +203,6 @@ class CarState(CarStateBase, MadsCarState, CarStateExt):
     elif self.CP_SP.flags & ToyotaFlagsSP.SMART_DSU and not self.CP_SP.flags & ToyotaFlagsSP.RADAR_CAN_FILTER:
       self.distance_button = cp.vl["SDSU"]["FD_BUTTON"]
 
-
     # mads
     MadsCarState.update_mads(self, ret, can_parsers)
     CarStateExt.update_ext(self, ret, ret_sp, can_parsers)
