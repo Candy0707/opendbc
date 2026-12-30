@@ -132,7 +132,6 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     angle_active = False
     match actuators.steerControlType:
       case SteerControlType.torque:
-        # LTA 只有 50 Hz 且排在 LKA 之後送出：角度切回扭力時，須等 LTA 關閉封包已送出再開 LKA，避免被 panda 互斥擋掉
         torque_active = steer_active and not self.last_lta_active
       case SteerControlType.angle:
         angle_active = steer_active
@@ -166,7 +165,6 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
 
     # STEERING_LTA does not seem to allow more rate by sending faster, and may wind up easier
     if self.frame % 2 == 0 and self.CP.carFingerprint in TSS2_CAR:
-      # 更新本次實際排入送出的 LTA 致動狀態，供下一幀 LKA 互斥判斷使用
       self.last_lta_active = angle_active
 
       # not LTA active, use current steering angle
@@ -353,7 +351,8 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     # steer_torque_sensor
     if self.frame % 2 == 0:
       if CS.steer_torque_sensor:
-        driver_torque = int(round((MAX_USER_TORQUE / 5.0) * math.sin(2.0 * math.pi * self.frame * DT_CTRL)))
+        # 模擬扭矩 轉動方向扭矩 / 5.0 (100.0), 正弦波 = 0.1Hz
+        driver_torque = int(round((MAX_USER_TORQUE / 5.0) * math.sin(2.0 * math.pi * self.frame * DT_CTRL * 0.1)))
         can_sends.append(toyotacan.create_steer_torque_sensor_command(self.packer, CS.steer_torque_sensor, driver_torque))
 
     # auto brake hold
