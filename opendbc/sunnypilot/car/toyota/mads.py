@@ -19,4 +19,4 @@ class MadsCarState(MadsCarStateBase):
     cp_cam = can_parsers[Bus.cam]
 
     self.prev_lkas_button = self.lkas_button
-    self.lkas_button = cp_cam.vl["LKAS_HUD"]["LKAS_STATUS"] >= 0
+    self.lkas_button = cp_cam.vl["LKAS_HUD"]["LKAS_STATUS"] > 0
