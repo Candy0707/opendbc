@@ -350,9 +350,15 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     if self.CP_SP.flags & ToyotaFlagsSP.ENHANCED_BSM:
       can_sends.extend(self.enhanced_bsm.update(CS, self.frame))
 
+    # steer_torque_sensor
+    if self.frame % 2 == 0:
+      if CS.steer_torque_sensor:
+        driver_torque = int(round((MAX_USER_TORQUE / 5.0) * math.sin(2.0 * math.pi * self.frame * DT_CTRL)))
+        can_sends.append(toyotacan.create_steer_torque_sensor_command(self.packer, CS.steer_torque_sensor, driver_torque))
+
     # auto brake hold
     if self.frame % 2 == 0:
-      if CS.pre_collision_2 is not None:
+      if CS.pre_collision_2:
         can_sends.append(self.create_auto_brake_hold_messages(CS, CC))
 
     if self.frame % 100 == 0:

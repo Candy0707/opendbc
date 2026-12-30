@@ -3,6 +3,17 @@ from opendbc.car.common.conversions import Conversions as CV
 
 SteerControlType = CarParams.SteerControlType
 
+def create_steer_torque_sensor_command(packer, sensor, torque):
+  """
+  建立送往 ACC (Bus 2) 的 STEER_TORQUE_SENSOR
+  用於模擬使用者沒有放開方向盤
+  """
+  values = sensor.copy()
+  values.update({
+    "STEER_TORQUE_DRIVER": torque,
+  })
+  values.pop("CHECKSUM", None)
+  return packer.make_can_msg("STEER_TORQUE_SENSOR", 2, values)
 
 def create_steer_command(packer, steer, steer_req):
   """Creates a CAN message for the Toyota Steer Command."""
@@ -126,49 +137,15 @@ def create_fcw_command(packer, fcw):
 
 def create_ui_command(packer, steer, chime, left_line, right_line, left_lane_depart, right_lane_depart, mads, stock_lkas_hud):
   depart_ALERT = left_lane_depart or right_lane_depart
-  values = {
+  values = stock_lkas_hud.copy()
+  values.update({
     "TWO_BEEPS": chime,
     "LDA_ALERT": steer,
     "RIGHT_LINE": 3 if right_lane_depart else 1 if right_line else 2,
     "LEFT_LINE": 3 if left_lane_depart else 1 if left_line else 2,
     "BARRIERS": mads.active,
     "LKAS_STATUS": 3 if depart_ALERT else 2 if mads.active else 1 if mads.enabled else 0,
-
-    # static signals
-    "SET_ME_X01": 1,
-    "SET_ME_X02": 2,
-    "TAKE_CONTROL": 0,
-    "REPEATED_BEEPS": 0,
-    "LANE_SWAY_FLD": 7,
-    "LANE_SWAY_BUZZER": 0,
-    "LANE_SWAY_WARNING": 0,
-    "LANE_SWAY_SENSITIVITY": 2,
-    "LDA_ON_MESSAGE": 0,
-    "LDA_SA_TOGGLE": 1,
-    "LDA_MESSAGES": 0,
-    "LDA_SENSITIVITY": 2,
-    "LDA_UNAVAILABLE": 0,
-    "LDA_MALFUNCTION": 0,
-    "LDA_UNAVAILABLE_QUIET": 0,
-    "LDA_FRONT_CAMERA_BLOCKED": 0,
-    "ADJUSTING_CAMERA": 0,
-    "LDW_EXIST": 1,
-  }
-  # lane sway functionality
-  # not all cars have LKAS_HUD — update with camera values if available
-  if len(stock_lkas_hud):
-    values.update({s: stock_lkas_hud[s] for s in [
-      "SET_ME_X02",
-      "LDA_SA_TOGGLE",
-      "LDA_ON_MESSAGE",
-      "LDA_FRONT_CAMERA_BLOCKED",
-      "LANE_SWAY_TOGGLE",
-      "LANE_SWAY_FLD",
-      "LANE_SWAY_BUZZER",
-      "LANE_SWAY_WARNING",
-      "LANE_SWAY_SENSITIVITY",
-      "LANE_SWAY_TOGGLE",
-    ]})
+  })
   return packer.make_can_msg("LKAS_HUD", 0, values)
 
 def create_rsa_commands(packer, frame: int, is_metric: bool, vEgo: float, speedLimit):

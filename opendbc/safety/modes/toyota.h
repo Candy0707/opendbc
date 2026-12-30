@@ -6,7 +6,9 @@
 // Stock longitudinal
 #define TOYOTA_BASE_TX_MSGS \
   {0x191, 0, 8, .check_relay = true}, {0x412, 0, 8, .check_relay = true}, {0x1D2, 0, 8, .check_relay = false},  /* LKAS + LTA + PCM cancel cmd */  \
-  {0x36D, 0, 8, .check_relay = true}, {0x489, 0, 8, .check_relay = true}, {0x48A, 0, 8, .check_relay = true}, /*RSA0 + RSA1 + RSA2*/
+  {0x36D, 0, 8, .check_relay = true}, {0x489, 0, 8, .check_relay = true}, {0x48A, 0, 8, .check_relay = true},   /*RSA0 + RSA1 + RSA2*/             \
+  {0x260, 2, 8, .check_relay = true},  /* STEER_TORQUE_SENSOR 2 */ \
+
 #define TOYOTA_COMMON_TX_MSGS \
   TOYOTA_BASE_TX_MSGS \
   {0x2E4, 0, 5, .check_relay = true},  \

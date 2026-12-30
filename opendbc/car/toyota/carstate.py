@@ -55,7 +55,7 @@ class CarState(CarStateBase, CarStateExt):
     self.lkas_hud = {}
     self.gvc = 0.0
     self.secoc_synchronization = None
-
+    self.steer_torque_sensor = {}
     self.pre_collision_2 = {}
 
   def update(self, can_parsers) -> tuple[structs.CarState, structs.CarStateSP]:
@@ -121,7 +121,10 @@ class CarState(CarStateBase, CarStateExt):
     ret.steeringTorque = cp.vl["STEER_TORQUE_SENSOR"]["STEER_TORQUE_DRIVER"]
     ret.steeringTorqueEps = cp.vl["STEER_TORQUE_SENSOR"]["STEER_TORQUE_EPS"] * self.eps_torque_scale
     # we could use the override bit from dbc, but it's triggered at too high torque values
-    ret.steeringPressed = abs(ret.steeringTorque) > STEER_THRESHOLD
+    # ret.steeringPressed = abs(ret.steeringTorque) > STEER_THRESHOLD 判斷改成預設的方向盤覆寫
+    ret.steeringPressed = bool(cp.vl["STEER_TORQUE_SENSOR"]["STEER_OVERRIDE"])
+    # 複製 STEER_TORQUE_SENSOR 原始訊號供 PT -> ACC (Bus 2)
+    self.steer_torque_sensor = copy.copy(cp.vl["STEER_TORQUE_SENSOR"])
 
     # Lane Tracing Assist control is unavailable (EPS_STATUS->LTA_STATE=0) until
     # the more accurate angle sensor signal is initialized
