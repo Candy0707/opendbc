@@ -13,7 +13,7 @@ import opendbc.safety.tests.common as common
 from opendbc.safety.tests.common import CANPackerSafety
 from opendbc.safety.tests.gas_interceptor_common import GasInterceptorSafetyTest
 
-TOYOTA_COMMON_TX_MSGS = [[0x2E4, 0], [0x191, 0], [0x412, 0], [0x343, 0], [0x1D2, 0]] # RSA + LKAS + LTA + ACC & PCM cancel cmds
+TOYOTA_COMMON_TX_MSGS = [[0x2E4, 0], [0x191, 0], [0x412, 0], [0x343, 0], [0x1D2, 0], [0x260, 2]] # LKAS + LTA + ACC + PCM + Torque sensor
 TOYOTA_SECOC_TX_MSGS = [[0x131, 0], [0x183, 0]] + TOYOTA_COMMON_TX_MSGS
 TOYOTA_COMMON_LONG_TX_MSGS = [[0x283, 0], [0x2E6, 0], [0x2E7, 0], [0x33E, 0], [0x344, 0], [0x365, 0], [0x366, 0], [0x4CB, 0],  # DSU bus 0
                               [0x128, 1], [0x141, 1], [0x160, 1], [0x161, 1], [0x470, 1],  # DSU bus 1
@@ -35,8 +35,8 @@ class TestToyotaSafetyBase(common.CarSafetyTest, common.LongitudinalAccelSafetyT
   SAFETY_MODEL = CarParams.SafetyModel.toyota
 
   TX_MSGS = TOYOTA_COMMON_TX_MSGS + TOYOTA_COMMON_LONG_TX_MSGS + TOYOTA_RSA_TX_MSGS
-  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412, 0x343, 0x344) + TOYOTA_RSA_ADDRS}
-  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x191, 0x412, 0x343, 0x344, *TOYOTA_RSA_ADDRS]}
+  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412, 0x343, 0x344) + TOYOTA_RSA_ADDRS, 2: (0x260,)}
+  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x191, 0x412, 0x343, 0x344, *TOYOTA_RSA_ADDRS], 0: [0x260]}
   EPS_SCALE = 73
   ECU_DISABLED = True  # radar is knocked out with tester present for openpilot longitudinal
 
@@ -457,8 +457,8 @@ class TestToyotaStockLongitudinalBase(TestToyotaSafetyBase):
 
   TX_MSGS = TOYOTA_COMMON_TX_MSGS + TOYOTA_RSA_TX_MSGS + TOYOTA_ICBM_TX_MSGS
   # Base addresses minus ACC_CONTROL (0x343)
-  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412) + TOYOTA_RSA_ADDRS}
-  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x412, 0x191, *TOYOTA_RSA_ADDRS]}
+  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412) + TOYOTA_RSA_ADDRS, 2: (0x260,)}
+  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x412, 0x191, *TOYOTA_RSA_ADDRS], 0: [0x260]}
 
   LONGITUDINAL = False
 
@@ -501,8 +501,8 @@ class TestToyotaSecOcSafetyBase(TestToyotaSafetyBase):
   DBC = "toyota_secoc_pt_generated"
 
   TX_MSGS = TOYOTA_SECOC_TX_MSGS + TOYOTA_RSA_TX_MSGS
-  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412, 0x131) + TOYOTA_RSA_ADDRS}
-  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x191, 0x412, 0x131, *TOYOTA_RSA_ADDRS]}
+  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412, 0x131) + TOYOTA_RSA_ADDRS, 2: (0x260,)}
+  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x191, 0x412, 0x131, *TOYOTA_RSA_ADDRS], 0: [0x260]}
   ECU_DISABLED = False
 
   @property
@@ -547,8 +547,8 @@ class TestToyotaSecOcSafetyStockLongitudinal(TestToyotaSecOcSafetyBase, TestToyo
     return self.EPS_SCALE | ToyotaSafetyFlags.STOCK_LONGITUDINAL | ToyotaSafetyFlags.SECOC
 class TestToyotaSecOcSafety(TestToyotaSecOcSafetyBase):
 
-  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412, 0x131, 0x343, 0x183) + TOYOTA_RSA_ADDRS}
-  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x191, 0x412, 0x131, 0x343, 0x183, *TOYOTA_RSA_ADDRS]}
+  RELAY_MALFUNCTION_ADDRS = {0: (0x2E4, 0x191, 0x412, 0x131, 0x343, 0x183) + TOYOTA_RSA_ADDRS, 2: (0x260,)}
+  FWD_BLACKLISTED_ADDRS = {2: [0x2E4, 0x191, 0x412, 0x131, 0x343, 0x183, *TOYOTA_RSA_ADDRS], 0: [0x260]}
 
   @unittest.skip("test not applicable for cars without a DSU")
   def test_block_aeb(self):

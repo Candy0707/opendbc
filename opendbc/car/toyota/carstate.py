@@ -7,6 +7,7 @@ from opendbc.car.common.filter_simple import FirstOrderFilter
 from opendbc.car.interfaces import CarStateBase
 from opendbc.car.toyota.values import ToyotaFlags, CAR, DBC, NO_STOP_TIMER_CAR, \
                                                   TSS2_CAR, EPS_SCALE
+from opendbc.sunnypilot.car.toyota.mads import MadsCarState
 from opendbc.sunnypilot.car.toyota.carstate_ext import CarStateExt
 from opendbc.sunnypilot.car.toyota.values import ToyotaFlagsSP
 
@@ -25,10 +26,12 @@ TEMP_STEER_FAULTS = (0, 9, 11, 21, 25)
 PERM_STEER_FAULTS = (3, 17)
 
 
-class CarState(CarStateBase, CarStateExt):
+class CarState(CarStateBase, MadsCarState, CarStateExt):
   def __init__(self, CP, CP_SP):
     CarStateBase.__init__(self, CP, CP_SP)
+    MadsCarState.__init__(self, CP, CP_SP)
     CarStateExt.__init__(self, CP, CP_SP)
+
     can_define = CANDefine(DBC[CP.carFingerprint][Bus.pt])
     self.is_metric = False
     self.eps_torque_scale = EPS_SCALE[CP.carFingerprint] / 100.
@@ -46,7 +49,7 @@ class CarState(CarStateBase, CarStateExt):
     self.accurate_steer_angle_seen = False
     self.angle_offset = FirstOrderFilter(None, 60.0, DT_CTRL, initialized=False)
 
-    self.lkas_button = 0
+    self.button_events = []
     self.distance_button = 0
 
     self.pcm_follow_distance = 0
@@ -189,34 +192,27 @@ class CarState(CarStateBase, CarStateExt):
     if not (self.CP.flags & ToyotaFlags.UNSUPPORTED_DSU):
       self.pcm_follow_distance = cp.vl["PCM_CRUISE_2"]["PCM_FOLLOW_DISTANCE"]
 
-    buttonEvents = []
     prev_distance_button = self.distance_button
     if self.CP.flags & ToyotaFlags.TSS2:
-      # lkas button is wired to the camera
-      prev_lkas_button = self.lkas_button
-      self.lkas_button = cp_cam.vl["LKAS_HUD"]["LDA_ON_MESSAGE"]
-
-      # Cycles between 1 and 2 when pressing the button, then rests back at 0 after ~3s
-      if self.lkas_button != 0 and self.lkas_button != prev_lkas_button:
-        buttonEvents.extend(create_button_events(1, 0, {1: ButtonType.lkas}) +
-                            create_button_events(0, 1, {1: ButtonType.lkas}))
-
       if not (self.CP.flags & (ToyotaFlags.RADAR_ACC | ToyotaFlags.SECOC)):
         # distance button is wired to the ACC module (camera or radar)
         self.distance_button = cp_acc.vl["ACC_CONTROL"]["DISTANCE"]
 
-        buttonEvents += create_button_events(self.distance_button, prev_distance_button, {1: ButtonType.gapAdjustCruise})
     elif self.CP_SP.flags & ToyotaFlagsSP.SMART_DSU and not self.CP_SP.flags & ToyotaFlagsSP.RADAR_CAN_FILTER:
       self.distance_button = cp.vl["SDSU"]["FD_BUTTON"]
-
-      buttonEvents += create_button_events(self.distance_button, prev_distance_button, {1: ButtonType.gapAdjustCruise})
-
-    ret.buttonEvents = buttonEvents
 
     if self.CP.carFingerprint in TSS2_CAR:
       self.pre_collision_2 = copy.copy(cp_cam.vl["PRE_COLLISION_2"])
 
+    # mads
+    MadsCarState.update_mads(self, ret, can_parsers)
     CarStateExt.update_ext(self, ret, ret_sp, can_parsers)
+
+    ret.buttonEvents = [
+      *create_button_events(self.distance_button, prev_distance_button, {1: ButtonType.gapAdjustCruise}),
+      *create_button_events(self.lkas_button, self.prev_lkas_button, {1: ButtonType.lkas}),
+      *self.button_events,
+    ]
 
     return ret, ret_sp
 
