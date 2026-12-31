@@ -10,9 +10,8 @@ def create_steer_torque_sensor_command(packer, sensor, torque):
   """
   values = sensor.copy()
   values.update({
-    "STEER_TORQUE_DRIVER": torque,
+    "STEER_TORQUE_DRIVER": values['STEER_TORQUE_DRIVER'] + torque,
   })
-  values.pop("CHECKSUM", None)
   return packer.make_can_msg("STEER_TORQUE_SENSOR", 2, values)
 
 def create_steer_command(packer, steer, steer_req):
