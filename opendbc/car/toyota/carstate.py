@@ -5,7 +5,7 @@ from opendbc.car import Bus, DT_CTRL, create_button_events, structs
 from opendbc.car.common.conversions import Conversions as CV
 from opendbc.car.common.filter_simple import FirstOrderFilter
 from opendbc.car.interfaces import CarStateBase
-from opendbc.car.toyota.values import ToyotaFlags, CAR, DBC, NO_STOP_TIMER_CAR, \
+from opendbc.car.toyota.values import ToyotaFlags, CAR, DBC, STEER_THRESHOLD, NO_STOP_TIMER_CAR, \
                                                   TSS2_CAR, EPS_SCALE
 from opendbc.sunnypilot.car.toyota.mads import MadsCarState
 from opendbc.sunnypilot.car.toyota.carstate_ext import CarStateExt
@@ -123,8 +123,8 @@ class CarState(CarStateBase, MadsCarState, CarStateExt):
     ret.steeringTorque = cp.vl["STEER_TORQUE_SENSOR"]["STEER_TORQUE_DRIVER"]
     ret.steeringTorqueEps = cp.vl["STEER_TORQUE_SENSOR"]["STEER_TORQUE_EPS"] * self.eps_torque_scale
     # we could use the override bit from dbc, but it's triggered at too high torque values
-    # ret.steeringPressed = abs(ret.steeringTorque) > STEER_THRESHOLD 判斷改成預設的方向盤覆寫
-    ret.steeringPressed = bool(cp.vl["STEER_TORQUE_SENSOR"]["STEER_OVERRIDE"])
+    ret.steeringPressed = abs(ret.steeringTorque) > STEER_THRESHOLD
+    #ret.steeringPressed = bool(cp.vl["STEER_TORQUE_SENSOR"]["STEER_OVERRIDE"])
     # 複製 STEER_TORQUE_SENSOR 原始訊號供 PT -> ACC (Bus 2)
     self.steer_torque_sensor = copy.copy(cp.vl["STEER_TORQUE_SENSOR"])
 

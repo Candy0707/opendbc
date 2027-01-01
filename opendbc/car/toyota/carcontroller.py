@@ -351,8 +351,8 @@ class CarController(CarControllerBase, GasInterceptorCarController, IntelligentC
     # steer_torque_sensor
     if self.frame % 2 == 0:
       if CS.steer_torque_sensor:
-        # 模擬扭矩 轉動方向扭矩 / 5.0 (100.0), 正弦波 = 0.1Hz
-        driver_torque = int(round((MAX_USER_TORQUE / 5.0) * math.sin(2.0 * math.pi * self.frame * DT_CTRL * 0.1)))
+        # 模擬扭矩 轉動方向扭矩 / 50.0 (10.0), 正弦波 = 0.1Hz
+        driver_torque = int(round((MAX_USER_TORQUE / 50.0) * math.sin(2.0 * math.pi * self.frame * DT_CTRL * 0.1)))
         can_sends.append(toyotacan.create_steer_torque_sensor_command(self.packer, CS.steer_torque_sensor, driver_torque))
 
     # auto brake hold
